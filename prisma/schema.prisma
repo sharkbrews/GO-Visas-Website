@@ -1,0 +1,391 @@
+// GO VISAS — Prisma Schema
+// Complete database schema for the visa agency platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS (modeled as strings for SQLite compatibility) ───
+
+// Role: SUPER_ADMIN | ADMIN | AGENT | CUSTOMER
+// ApplicationStatus: DRAFT | SUBMITTED | DOCUMENTS_PENDING | UNDER_REVIEW | AWAITING_EMBASSY | APPROVED | REJECTED | CANCELLED | COMPLETED
+// DocumentType: PASSPORT | PHOTO | BANK_STATEMENT | LETTER | INSURANCE | OTHER
+// InvoiceStatus: DRAFT | SENT | PAID | OVERDUE | CANCELLED
+// DiscountType: PERCENTAGE | FIXED_AMOUNT
+// CampaignStatus: DRAFT | SCHEDULED | SENDING | SENT | CANCELLED
+// EmailLogStatus: SENT | FAILED | BOUNCED
+// NotificationType: APPLICATION_UPDATE | DOCUMENT_REQUEST | PAYMENT | SYSTEM | CAMPAIGN
+
+// ─── CORE MODELS ───
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         String   @default("CUSTOMER") // SUPER_ADMIN | ADMIN | AGENT | CUSTOMER
+  phone        String?
+  avatar       String?
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  applications        Application[]       @relation("CustomerApplications")
+  assignedApplications Application[]       @relation("AgentApplications")
+  uploadedDocuments    Document[]          @relation("UploadedDocuments")
+  verifiedDocuments    Document[]          @relation("VerifiedDocuments")
+  statusChanges        ApplicationStatusHistory[]
+  invoices             Invoice[]
+  notifications        Notification[]
+  createdForms         ApplicationForm[]
+  createdCampaigns     EmailCampaign[]
+  createdTags          Tag[]
+  customerTags         CustomerTag[]
+  updatedContent       LandingPageContent[]
+}
+
+model Country {
+  id                   String   @id @default(cuid())
+  name                 String
+  isoCode              String   @unique
+  flagEmoji            String?
+  continent            String?
+  isOriginCountry      Boolean  @default(false)
+  isDestinationCountry Boolean  @default(false)
+  isFeatured           Boolean  @default(false)
+  isActive             Boolean  @default(true)
+  generalInfo          String?  // Rich text
+  processingTimeMin    Int?
+  processingTimeMax    Int?
+  coverImageUrl        String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // Relations
+  originPairings      CountryPairing[] @relation("OriginCountry")
+  destinationPairings CountryPairing[] @relation("DestinationCountry")
+}
+
+model CountryPairing {
+  id                 String   @id @default(cuid())
+  originCountryId    String
+  destinationCountryId String
+  isActive           Boolean  @default(true)
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  originCountry      Country  @relation("OriginCountry", fields: [originCountryId], references: [id])
+  destinationCountry Country  @relation("DestinationCountry", fields: [destinationCountryId], references: [id])
+  services           CountryVisaService[]
+
+  @@unique([originCountryId, destinationCountryId])
+}
+
+model VisaType {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  services    CountryVisaService[]
+}
+
+model CountryVisaService {
+  id               String   @id @default(cuid())
+  countryPairingId String
+  visaTypeId       String
+  price            Float
+  currency         String   @default("GBP")
+  processingDays   Int
+  expeditedPrice   Float?
+  expeditedDays    Int?
+  requirements     String?  // Rich text
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  countryPairing   CountryPairing @relation(fields: [countryPairingId], references: [id])
+  visaType         VisaType       @relation(fields: [visaTypeId], references: [id])
+  forms            ApplicationForm[]
+  applications     Application[]
+}
+
+model ApplicationForm {
+  id                   String   @id @default(cuid())
+  name                 String
+  description          String?
+  countryVisaServiceId String
+  formSchema           String   @default("[]") // JSON array of field definitions
+  version              Int      @default(1)
+  isActive             Boolean  @default(true)
+  createdById          String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // Relations
+  countryVisaService   CountryVisaService @relation(fields: [countryVisaServiceId], references: [id])
+  createdBy            User               @relation(fields: [createdById], references: [id])
+}
+
+model Application {
+  id                   String   @id @default(cuid())
+  referenceNumber      String   @unique // GOV-YYMMDD-XXXXX
+  customerId           String
+  countryVisaServiceId String
+  assignedAgentId      String?
+  status               String   @default("DRAFT") // ApplicationStatus enum
+  formData             String   @default("{}") // JSON
+  travelDateFrom       DateTime?
+  travelDateTo         DateTime?
+  numberOfTravellers   Int      @default(1)
+  specialNotes         String?
+  internalNotes        String?
+  rejectionReason      String?
+  submittedAt          DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  // Relations
+  customer             User     @relation("CustomerApplications", fields: [customerId], references: [id])
+  assignedAgent        User?    @relation("AgentApplications", fields: [assignedAgentId], references: [id])
+  countryVisaService   CountryVisaService @relation(fields: [countryVisaServiceId], references: [id])
+  statusHistory        ApplicationStatusHistory[]
+  documents            Document[]
+  invoices             Invoice[]
+  emailLogs            EmailLog[]
+}
+
+model ApplicationStatusHistory {
+  id            String   @id @default(cuid())
+  applicationId String
+  fromStatus    String
+  toStatus      String
+  changedById   String
+  note          String?
+  changedAt     DateTime @default(now())
+
+  // Relations
+  application   Application @relation(fields: [applicationId], references: [id])
+  changedBy     User        @relation(fields: [changedById], references: [id])
+}
+
+model Document {
+  id             String   @id @default(cuid())
+  applicationId  String
+  uploadedById   String
+  name           String
+  description    String?
+  fileUrl        String
+  fileKey        String?   // S3 key
+  fileType       String?
+  fileSizeBytes  Int?
+  documentType   String    @default("OTHER") // DocumentType enum
+  isVerified     Boolean   @default(false)
+  verifiedById   String?
+  uploadedAt     DateTime  @default(now())
+
+  // Relations
+  application    Application @relation(fields: [applicationId], references: [id])
+  uploadedBy     User        @relation("UploadedDocuments", fields: [uploadedById], references: [id])
+  verifiedBy     User?       @relation("VerifiedDocuments", fields: [verifiedById], references: [id])
+}
+
+model Invoice {
+  id                    String   @id @default(cuid())
+  invoiceNumber         String   @unique // INV-YYYY-NNNNN
+  applicationId         String
+  customerId            String
+  lineItems             String   @default("[]") // JSON
+  subtotal              Float    @default(0)
+  tax                   Float    @default(0)
+  discount              Float    @default(0)
+  total                 Float    @default(0)
+  currency              String   @default("GBP")
+  status                String   @default("DRAFT") // InvoiceStatus enum
+  dueDate               DateTime?
+  paidAt                DateTime?
+  paymentMethod         String?
+  stripePaymentIntentId String?
+  notes                 String?
+  discountCodeId        String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relations
+  application           Application   @relation(fields: [applicationId], references: [id])
+  customer              User          @relation(fields: [customerId], references: [id])
+  discountCode          DiscountCode? @relation(fields: [discountCodeId], references: [id])
+}
+
+model DiscountCode {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  description   String?
+  type          String   @default("PERCENTAGE") // PERCENTAGE | FIXED_AMOUNT
+  value         Float
+  currency      String   @default("GBP")
+  minOrderAmount Float?
+  usageLimit    Int?
+  usedCount     Int      @default(0)
+  isActive      Boolean  @default(true)
+  expiresAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  invoices      Invoice[]
+}
+
+model EmailCampaign {
+  id              String   @id @default(cuid())
+  name            String
+  subject         String
+  body            String   // HTML
+  status          String   @default("DRAFT") // CampaignStatus enum
+  recipientFilter String   @default("{}") // JSON
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  sentCount       Int      @default(0)
+  openCount       Int      @default(0)
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  createdBy       User       @relation(fields: [createdById], references: [id])
+  emailLogs       EmailLog[]
+}
+
+model EmailLog {
+  id            String   @id @default(cuid())
+  campaignId    String?
+  toEmail       String
+  subject       String
+  type          String   @default("TRANSACTIONAL") // TRANSACTIONAL | CAMPAIGN
+  status        String   @default("SENT") // SENT | FAILED | BOUNCED
+  sentAt        DateTime @default(now())
+  applicationId String?
+
+  // Relations
+  campaign      EmailCampaign? @relation(fields: [campaignId], references: [id])
+  application   Application?   @relation(fields: [applicationId], references: [id])
+}
+
+model Notification {
+  id      String   @id @default(cuid())
+  userId  String
+  title   String
+  message String
+  type    String   @default("SYSTEM") // NotificationType enum
+  isRead  Boolean  @default(false)
+  link    String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  user    User @relation(fields: [userId], references: [id])
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  name        String
+  colour      String   @default("#6B7280")
+  createdById String
+  createdAt   DateTime @default(now())
+
+  // Relations
+  createdBy   User          @relation(fields: [createdById], references: [id])
+  customers   CustomerTag[]
+}
+
+model CustomerTag {
+  id         String @id @default(cuid())
+  customerId String
+  tagId      String
+
+  // Relations
+  customer   User @relation(fields: [customerId], references: [id])
+  tag        Tag  @relation(fields: [tagId], references: [id])
+
+  @@unique([customerId, tagId])
+}
+
+model LandingPageContent {
+  id               String   @id @default(cuid())
+  section          String   @unique // e.g. "hero", "stats", "featured_countries"
+  content          String   @default("{}") // JSON
+  lastUpdatedById  String
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  lastUpdatedBy    User @relation(fields: [lastUpdatedById], references: [id])
+}
+
+model SiteSettings {
+  id                    String   @id @default("default")
+  siteName              String   @default("GO VISAS")
+  supportEmail          String   @default("support@govisas.co.uk")
+  supportPhone          String   @default("+44 20 1234 5678")
+  whatsappNumber        String   @default("442012345678")
+  address               String   @default("123 Visa Street, London, UK")
+  socialLinks           String   @default("{}") // JSON
+  defaultCurrency       String   @default("GBP")
+  defaultTimezone       String   @default("Europe/London")
+  enableOnlinePayments  Boolean  @default(true)
+  stripePublicKey       String?
+  stripeSecretKey       String?
+  seoTitle              String   @default("GO VISAS - UK Visa Services")
+  seoDescription        String   @default("Fast, reliable UK-based visa services for over 50+ destinations worldwide")
+  seoKeywords           String?
+  maintenanceMode       Boolean  @default(false)
+  updatedAt             DateTime @updatedAt
+}
+
+model Testimonial {
+  id              String   @id @default(cuid())
+  customerName    String
+  quote           String
+  rating          Int      @default(5)
+  originCountry   String?
+  destinationCountry String?
+  visaType        String?
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  destinationCountry String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+}
