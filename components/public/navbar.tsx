@@ -11,8 +11,10 @@ import {
   User,
   LogIn,
   Plane,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ApplyModal } from "./apply-modal";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -208,12 +210,13 @@ function Logo({ isScrolled, className }: LogoProps) {
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 40);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -272,12 +275,26 @@ export function Navbar() {
                   Track Application
                 </Button>
               </Link>
-              <Link href="/portal/apply">
-                <Button size="sm" className="gap-2 shadow-lg shadow-red-500/25">
+
+              {/* Top Apply Now Button: smoothly hides and shrinks when scrolling */}
+              <div
+                className={cn(
+                  "transition-all duration-500 ease-in-out overflow-hidden flex items-center origin-right",
+                  isScrolled
+                    ? "max-w-0 opacity-0 scale-75 -mr-3 pointer-events-none"
+                    : "max-w-[170px] opacity-100 scale-100 mr-0"
+                )}
+              >
+                <Button
+                  size="sm"
+                  onClick={() => setIsApplyModalOpen(true)}
+                  className="gap-2 shadow-lg shadow-red-500/25 bg-brand-red hover:bg-brand-red-dark text-white font-bold whitespace-nowrap cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+                >
                   <Plane className="w-4 h-4" />
                   Apply Now
                 </Button>
-              </Link>
+              </div>
+
               <Link href="/portal/login">
                 <Button
                   variant="ghost"
@@ -309,6 +326,46 @@ export function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* ─── Floating Side Apply Now Button ─── */}
+      <div
+        className={cn(
+          "fixed right-0 top-1/2 -translate-y-1/2 z-50 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] select-none",
+          isScrolled
+            ? "translate-x-0 opacity-100 pointer-events-auto"
+            : "translate-x-full opacity-0 pointer-events-none"
+        )}
+      >
+        <button
+          onClick={() => setIsApplyModalOpen(true)}
+          aria-label="Open Visa Application Form"
+          className="group relative flex items-center gap-3 bg-gradient-to-r from-brand-red via-brand-red to-[#9e0600] hover:from-[#e00800] hover:to-brand-red text-white py-3.5 pl-4 pr-3.5 rounded-l-2xl shadow-2xl shadow-red-600/40 border-y border-l border-white/30 hover:pl-5 hover:shadow-red-600/60 transition-all duration-300 cursor-pointer active:scale-95"
+        >
+          {/* Animated ping dot + plane icon */}
+          <div className="relative flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-400"></span>
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:rotate-12 transition-transform">
+              <Plane className="w-4 h-4 text-white" />
+            </div>
+          </div>
+
+          {/* Button label */}
+          <div className="flex flex-col text-left">
+            <span className="text-[10px] uppercase font-bold text-white/80 tracking-wider leading-none">
+              Fast Track
+            </span>
+            <span className="text-sm font-extrabold text-white tracking-wide leading-tight whitespace-nowrap">
+              Apply Now
+            </span>
+          </div>
+
+          {/* Icon indicator */}
+          <Sparkles className="w-4 h-4 text-yellow-300 group-hover:scale-125 transition-transform shrink-0" />
+        </button>
+      </div>
 
       {/* Mobile Menu Overlay */}
       <div
@@ -364,12 +421,16 @@ export function Navbar() {
                 Track Application
               </Button>
             </Link>
-            <Link href="/portal/apply" onClick={() => setIsMobileOpen(false)}>
-              <Button className="w-full gap-2">
-                <Plane className="w-4 h-4" />
-                Apply Now
-              </Button>
-            </Link>
+            <Button
+              className="w-full gap-2 shadow-lg shadow-red-500/25 bg-brand-red hover:bg-brand-red-dark text-white font-bold"
+              onClick={() => {
+                setIsMobileOpen(false);
+                setIsApplyModalOpen(true);
+              }}
+            >
+              <Plane className="w-4 h-4" />
+              Apply Now
+            </Button>
             <Link href="/portal/login" onClick={() => setIsMobileOpen(false)}>
               <Button variant="ghost" className="w-full gap-2">
                 <LogIn className="w-4 h-4" />
@@ -379,6 +440,12 @@ export function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Quick Visa Application Modal */}
+      <ApplyModal
+        isOpen={isApplyModalOpen}
+        onClose={() => setIsApplyModalOpen(false)}
+      />
     </>
   );
 }

@@ -37,7 +37,7 @@ export default function HowItWorksPage() {
     {
       step: 2,
       icon: FileText,
-      title: "Complete Your Application",
+      title: "Submit Order Form",
       description: "Fill in a tailored application form specific to your visa type and destination. Each form is designed to collect exactly what the embassy requires.",
       details: [
         "Dynamic forms with helpful hints for every field",
@@ -110,8 +110,8 @@ export default function HowItWorksPage() {
                 <div className="flex-shrink-0">
                   <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center shadow-lg relative`}>
                     <Icon className="w-10 h-10 text-white" />
-                    <span className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center text-sm font-bold text-brand-navy shadow-sm border-2 border-gray-100">
-                      {step}
+                    <span className="absolute -top-3 -right-3 w-9 h-9 bg-brand-red text-white rounded-full flex items-center justify-center text-sm font-black shadow-lg border-2 border-white ring-2 ring-red-200">
+                      0{step}
                     </span>
                   </div>
                 </div>

@@ -18,6 +18,9 @@ import {
   Users,
   HeartPulse,
   PlaneTakeoff,
+  BookOpen,
+  Landmark,
+  Building2,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -112,6 +115,51 @@ const visaServices = [
       "Transit airport details",
     ],
   },
+  {
+    name: "Passport Services",
+    slug: "passport-services",
+    icon: BookOpen,
+    emoji: "🛂",
+    description: "Urgent passport renewals, first-time applications, second passports, and expedited consular handling.",
+    price: 129,
+    processing: "3–7 days",
+    requirements: [
+      "Current or expired passport",
+      "Digital biometric passport photos",
+      "Countersignature / identity referee",
+      "Proof of address & national insurance",
+    ],
+  },
+  {
+    name: "OCI Services",
+    slug: "oci-services",
+    icon: Landmark,
+    emoji: "🏛️",
+    description: "End-to-end Overseas Citizen of India (OCI) registration, conversion from PIO, renewals, and consular updates.",
+    price: 219,
+    processing: "15–30 days",
+    requirements: [
+      "Current foreign passport (minimum 6 months validity)",
+      "Proof of Indian origin (surrender cert, previous Indian passport)",
+      "Registered marriage certificate (if applying via spouse)",
+      "Relationship proof / parents' documents",
+    ],
+  },
+  {
+    name: "Counsellor Services",
+    slug: "counsellor-services",
+    icon: Building2,
+    emoji: "⚖️",
+    description: "Official embassy attestation, consular legalizations, power of attorney, apostille, and verified affidavits.",
+    price: 189,
+    processing: "5–10 days",
+    requirements: [
+      "Original document requiring legalisation or attestation",
+      "Valid passport / national photo ID of applicant",
+      "Notary public certification (where required)",
+      "Embassy appointment schedule voucher",
+    ],
+  },
 ];
 
 export default function ServicesPage() {
@@ -124,9 +172,9 @@ export default function ServicesPage() {
         <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: `radial-gradient(circle, #ffffff 1px, transparent 1px)`, backgroundSize: "30px 30px" }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-red/5 rounded-full blur-3xl" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">Visa Services & Pricing</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">Our Services & Pricing</h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
-            Fast, secure, and professional visa solutions for over 50+ destinations worldwide. Select a visa category below to check requirements.
+            Fast, secure, and professional visa, passport, and consular solutions for over 50+ destinations worldwide.
           </p>
         </div>
       </section>

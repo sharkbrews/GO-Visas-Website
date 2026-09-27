@@ -39,26 +39,88 @@ import {
   Lock,
   Zap,
   Quote,
+  BookOpen,
+  Landmark,
+  Building2,
+  CheckCircle2,
+  PhoneCall,
 } from "lucide-react";
 
 // ─── Sample Data (will be DB-driven) ───
 
 const destinations = [
-  { name: "United States", flag: "🇺🇸", visa: "Tourist Visa", price: 149, slug: "united-states", image: "/images/usa.png" },
-  { name: "Canada", flag: "🇨🇦", visa: "Tourist Visa", price: 129, slug: "canada", image: "/images/canada.png" },
-  { name: "Australia", flag: "🇦🇺", visa: "Tourist Visa", price: 169, slug: "australia", image: "/images/australia.png" },
-  { name: "UAE", flag: "🇦🇪", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/uae.png" },
-  { name: "Japan", flag: "🇯🇵", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/japan.png" },
-  { name: "India", flag: "🇮🇳", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/india.png" },
+  { name: "United States", flag: "🇺🇸", flagImage: "/images/flags/us.png", visa: "Tourist Visa", price: 149, slug: "united-states", image: "/images/destinations/usa.jpg" },
+  { name: "Canada", flag: "🇨🇦", flagImage: "/images/flags/ca.png", visa: "Tourist Visa", price: 129, slug: "canada", image: "/images/destinations/canada.jpg" },
+  { name: "Australia", flag: "🇦🇺", flagImage: "/images/flags/au.png", visa: "Tourist Visa", price: 169, slug: "australia", image: "/images/destinations/australia.jpg" },
+  { name: "UAE", flag: "🇦🇪", flagImage: "/images/flags/ae.png", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/destinations/uae.jpg" },
+  { name: "Japan", flag: "🇯🇵", flagImage: "/images/flags/jp.png", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/destinations/japan.jpg" },
+  { name: "India", flag: "🇮🇳", flagImage: "/images/flags/in.png", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/destinations/india.jpg" },
 ];
 
 const visaTypes = [
-  { name: "Tourist Visa", icon: Umbrella, description: "For leisure travel and holidays", slug: "tourist-visa" },
-  { name: "Business Visa", icon: Briefcase, description: "For meetings and conferences", slug: "business-visa" },
-  { name: "Student Visa", icon: GraduationCap, description: "For education and studies", slug: "student-visa" },
-  { name: "Family Visa", icon: Heart, description: "For family reunification", slug: "family-visa" },
-  { name: "Medical Visa", icon: Stethoscope, description: "For medical treatment abroad", slug: "medical-visa" },
-  { name: "Transit Visa", icon: ArrowRightLeft, description: "For passing through a country", slug: "transit-visa" },
+  {
+    name: "Tourist Visa",
+    icon: Umbrella,
+    tag: "Popular",
+    description: "For holidaymakers, vacation tours, and visiting friends or family abroad with fast embassy clearances.",
+    slug: "tourist-visa",
+  },
+  {
+    name: "Business Visa",
+    icon: Briefcase,
+    tag: "Corporate",
+    description: "Fast-track corporate visas for investor meetings, conferences, commercial ventures, and business trips.",
+    slug: "business-visa",
+  },
+  {
+    name: "Student Visa",
+    icon: GraduationCap,
+    tag: "Academic",
+    description: "Comprehensive assistance for university admissions, study permits, CAS checks, and student visas.",
+    slug: "student-visa",
+  },
+  {
+    name: "Passport Services",
+    icon: BookOpen,
+    tag: "Fast Track",
+    description: "Urgent passport renewals, first-time applications, second British passports, and expedited handling.",
+    slug: "passport-services",
+  },
+  {
+    name: "OCI Services",
+    icon: Landmark,
+    tag: "Official",
+    description: "Complete Overseas Citizen of India (OCI) registration, conversion from PIO, renewals, and consular updates.",
+    slug: "oci-services",
+  },
+  {
+    name: "Counsellor Services",
+    icon: Building2,
+    tag: "Consular",
+    description: "Official embassy attestation, consular legalizations, power of attorney, apostille, and verified affidavits.",
+    slug: "counsellor-services",
+  },
+  {
+    name: "Family Visa",
+    icon: Heart,
+    tag: "Reunion",
+    description: "Spouse, dependent child, and parent visas with thorough proof-of-relationship document verification.",
+    slug: "family-visa",
+  },
+  {
+    name: "Medical Visa",
+    icon: Stethoscope,
+    tag: "Urgent",
+    description: "Express clearances for specialized overseas medical treatments, doctor appointments, and medical companions.",
+    slug: "medical-visa",
+  },
+  {
+    name: "Transit Visa",
+    icon: ArrowRightLeft,
+    tag: "Layover",
+    description: "Hassle-free short-stay permits and airside transit permissions for layovers between connected flights.",
+    slug: "transit-visa",
+  },
 ];
 
 const testimonials = [
@@ -72,7 +134,7 @@ const testimonials = [
 const stats = [
   { label: "Visas Processed", value: 10000, suffix: "+" },
   { label: "Countries Covered", value: 50, suffix: "+" },
-  { label: "Years Experience", value: 12, suffix: "" },
+  { label: "Years Experience", value: 12, suffix: "+" },
   { label: "Approval Rate", value: 98, suffix: "%" },
 ];
 
@@ -161,6 +223,43 @@ function useInView(threshold: number = 0.2) {
   }, [threshold]);
 
   return { ref, isInView };
+}
+
+// ─── Section Parallax Scroll Hook ───
+
+function useSectionParallax() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [parallaxOffset, setParallaxOffset] = useState(0);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (ref.current) {
+            const rect = ref.current.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            const totalDistance = rect.height + windowHeight;
+            const currentPos = windowHeight - rect.top;
+            const progress = Math.min(Math.max(currentPos / totalDistance, 0), 1);
+            setScrollProgress(progress);
+            // Dynamic pronounced parallax glide (260px depth movement)
+            setParallaxOffset((progress - 0.5) * 260);
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return { ref, scrollProgress, parallaxOffset };
 }
 
 // ─── Scroll Reveal Wrapper ───
@@ -252,24 +351,24 @@ function CountrySelector() {
   };
 
   return (
-    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-5 sm:p-6 w-full border border-gray-100/50">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-        {/* Origin Country */}
-        <div className="relative">
-          <label className="block text-[10px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider">
-            Travelling From
+    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-5 sm:p-6 w-full border border-gray-100/50 text-left">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5 text-left">
+        {/* Origin / Nationality */}
+        <div className="relative text-left">
+          <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
+            My Nationality
           </label>
           <button
             onClick={() => { setOriginOpen(!originOpen); setDestOpen(false); setVisaOpen(false); }}
             className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors text-left focus:outline-none"
           >
             <span className={selectedOrigin ? "text-gray-900" : "text-gray-400"}>
-              {selectedOrigin ? `${selectedOrigin.flag} ${selectedOrigin.name}` : "Select country"}
+              {selectedOrigin ? `${selectedOrigin.flag} ${selectedOrigin.name}` : "Select nationality"}
             </span>
             <ChevronDown className="w-4 h-4 text-gray-400" />
           </button>
           {originOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in">
+            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
               {originCountries.map((c) => (
                 <button
                   key={c.id}
@@ -285,9 +384,9 @@ function CountrySelector() {
         </div>
 
         {/* Destination Country */}
-        <div className="relative">
-          <label className="block text-[10px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider">
-            Going To
+        <div className="relative text-left">
+          <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
+            Destination
           </label>
           <button
             onClick={() => { if (origin) { setDestOpen(!destOpen); setOriginOpen(false); setVisaOpen(false); }}}
@@ -300,7 +399,7 @@ function CountrySelector() {
             <ChevronDown className="w-4 h-4 text-gray-400" />
           </button>
           {destOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in">
+            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
               {availableDestinations.map((c) => (
                 <button
                   key={c.id}
@@ -315,10 +414,10 @@ function CountrySelector() {
           )}
         </div>
 
-        {/* Visa Type */}
-        <div className="relative">
-          <label className="block text-[10px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider">
-            Visa Type
+        {/* Service Required */}
+        <div className="relative text-left">
+          <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
+            Service Required
           </label>
           <button
             onClick={() => { if (destination) { setVisaOpen(!visaOpen); setOriginOpen(false); setDestOpen(false); }}}
@@ -326,12 +425,12 @@ function CountrySelector() {
             className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left focus:outline-none"
           >
             <span className={visaType ? "text-gray-900" : "text-gray-400"}>
-              {visaType || "Select visa type"}
+              {visaType || "Select service"}
             </span>
             <ChevronDown className="w-4 h-4 text-gray-400" />
           </button>
           {visaOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in">
+            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
               {visaTypesForSelector.map((v) => (
                 <button
                   key={v}
@@ -416,10 +515,207 @@ function TestimonialCard({ testimonial }: { testimonial: typeof testimonials[0] 
   );
 }
 
+// ─── Contact / Visa Inquiry Form Component ───
+
+function ContactInquirySection() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [service, setService] = useState("Tourist Visa");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setSubmitted(true);
+    }, 900);
+  };
+
+  return (
+    <section className="py-20 sm:py-28 bg-canvas relative overflow-hidden" id="contact-inquiry">
+      {/* Background ambient accents */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none">
+        <div className="absolute top-1/3 left-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-10 right-10 w-80 h-80 bg-brand-navy/5 rounded-full blur-3xl" />
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <ScrollReveal direction="up" delay={50}>
+          <div className="text-center mb-12">
+            <Badge className="mb-4 bg-red-50 text-brand-red border-red-100 px-3.5 py-1 font-bold text-xs uppercase tracking-wider">
+              <HeadphonesIcon className="w-3.5 h-3.5 mr-1 text-brand-red" />
+              Quick Assistance
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-3 tracking-tight">
+              Get in Touch With Our Visa Specialists
+            </h2>
+            <p className="text-muted text-base max-w-xl mx-auto leading-relaxed">
+              Have questions about your visa requirements or application? Send us an inquiry and our team will get back to you within 15 minutes.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal direction="zoom" delay={100} duration={850}>
+          <div className="bg-white rounded-3xl shadow-2xl p-7 sm:p-11 border border-gray-100 relative">
+            {submitted ? (
+              <div className="text-center py-10 space-y-4 animate-in fade-in zoom-in duration-300">
+                <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner border border-emerald-100">
+                  <CheckCircle2 className="w-9 h-9" />
+                </div>
+                <h3 className="text-2xl font-bold text-brand-navy">
+                  Inquiry Sent Successfully!
+                </h3>
+                <p className="text-gray-600 text-sm max-w-md mx-auto leading-relaxed">
+                  Thank you, <span className="font-semibold text-brand-navy">{name}</span>. One of our senior visa consultants has received your inquiry and will contact you via email or phone shortly.
+                </p>
+                <div className="pt-4">
+                  <Button
+                    onClick={() => {
+                      setSubmitted(false);
+                      setName("");
+                      setEmail("");
+                      setPhone("");
+                      setMessage("");
+                    }}
+                    variant="outline"
+                    className="cursor-pointer"
+                  >
+                    Send Another Message
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                      Your Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. David Miller"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="+44 7123 456789"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                      Service of Interest
+                    </label>
+                    <select
+                      value={service}
+                      onChange={(e) => setService(e.target.value)}
+                      className="w-full h-12 px-3.5 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all cursor-pointer"
+                    >
+                      <option value="Tourist Visa">🏖️ Tourist Visa</option>
+                      <option value="Business Visa">💼 Business Visa</option>
+                      <option value="Student Visa">🎓 Student Visa</option>
+                      <option value="Passport Services">🛂 Passport Services</option>
+                      <option value="OCI Services">🏛️ OCI Services</option>
+                      <option value="Counsellor Services">⚖️ Counsellor Services</option>
+                      <option value="Family Visa">👨‍👩‍👧‍👦 Family Visa</option>
+                      <option value="Other">🌍 Other Inquiry</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                    How Can We Help You? *
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    placeholder="Tell us about your travel plans, visa requirements, timeline, or any questions..."
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all resize-none"
+                  />
+                </div>
+
+                <div className="pt-1">
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-12 bg-brand-red hover:bg-brand-red-dark text-white font-bold text-sm shadow-lg shadow-red-500/25 rounded-xl gap-2 transition-all duration-300 cursor-pointer"
+                  >
+                    {loading ? (
+                      "Sending Your Inquiry..."
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        Send Visa Inquiry
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Trust Footer */}
+                <div className="flex flex-wrap items-center justify-between text-xs text-gray-500 pt-3 border-t border-gray-100 gap-2">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Clock className="w-3.5 h-3.5 text-brand-red" />
+                    Average response: 15 mins
+                  </span>
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+                    Direct Phone & WhatsApp Support
+                  </span>
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Shield className="w-3.5 h-3.5 text-blue-600" />
+                    100% Confidential Consultation
+                  </span>
+                </div>
+              </form>
+            )}
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+  );
+}
+
 // ─── Main Page ───
 
 export default function HomePage() {
   const statsSection = useInView(0.3);
+  const servicesParallax = useSectionParallax();
   const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   // Auto-scroll testimonials
@@ -435,32 +731,18 @@ export default function HomePage() {
       <Navbar />
 
       {/* ═══ HERO SECTION ═══ */}
-      <section className="relative min-h-[90vh] lg:min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0">
-        {/* Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-navy-dark to-[#001030]" />
-        
-        {/* Decorative Wave Map Overlay */}
+      <section className="relative min-h-[90vh] lg:min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0 bg-brand-navy">
+        {/* Real Airport Terminal Background Image (Clean architectural photography, no people or faces) */}
         <div
-          className="absolute inset-0 opacity-10"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.3' d='M0,288L48,272C96,256,192,224,288,197.3C384,171,480,149,576,165.3C672,181,768,235,864,250.7C960,267,1056,245,1152,224C1248,203,1344,181,1392,170.7L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E")`,
-            backgroundSize: "cover",
-            backgroundPosition: "bottom",
+            backgroundImage: `url('/images/airport-hero.jpg')`,
           }}
         />
 
-        {/* Floating Ambient Light Rings */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "1.5s" }} />
-
-        {/* Grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `radial-gradient(circle, #ffffff 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
+        {/* Subtle, Balanced Overlay so the airport image is clearly visible and vibrant */}
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy/65 via-brand-navy/35 to-black/20" />
+        <div className="absolute inset-0 bg-black/20" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -479,7 +761,7 @@ export default function HomePage() {
                 Your Global Journey
                 <br />
                 <span className="bg-gradient-to-r from-brand-red-light to-brand-red bg-clip-text text-transparent">
-                  Starts Here
+                  Starts Here.
                 </span>
               </h1>
 
@@ -494,16 +776,15 @@ export default function HomePage() {
                 <CountrySelector />
               </div>
 
-              {/* Regulator trust footer */}
+              {/* Trust badges footer */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 mt-8 animate-fade-in delay-500">
                 {[
-                  { icon: Shield, label: "IAA Regulated" },
                   { icon: Users, label: "10,000+ Visas" },
                   { icon: Award, label: "98% Approval" },
-                  { icon: Star, label: "5-Star Trustpilot" },
+                  { icon: Star, label: "5-Star Google Reviews" },
                 ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 text-white/60 bg-white/5 backdrop-blur-xs px-3 py-1.5 rounded-full border border-white/5">
-                    <Icon className="w-3.5 h-3.5 text-brand-red-light" />
+                  <div key={label} className="flex items-center gap-2 text-white/80 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/10 shadow-sm">
+                    <Icon className={`w-3.5 h-3.5 ${label.includes("Google") ? "text-amber-400 fill-amber-400" : "text-brand-red-light"}`} />
                     <span className="text-[10px] sm:text-xs font-semibold tracking-wide uppercase">{label}</span>
                   </div>
                 ))}
@@ -568,7 +849,7 @@ export default function HomePage() {
                 Popular Routes
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-4 tracking-tight">
-                Popular Destinations
+                Popular Visa Destinations
               </h2>
               <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
                 Explore our most requested visa destinations with fast processing times, expert reviews, and transparent pricing.
@@ -594,16 +875,16 @@ export default function HomePage() {
                       {/* Dark gradient shadow inside banner */}
                       <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/10 to-transparent" />
                       
-                      {/* Circular Glass Country Badge */}
-                      <div className="absolute top-4 left-4 flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-md border border-white/20">
-                        <span className="text-xl leading-none">{dest.flag}</span>
-                        <span className="text-xs font-bold text-brand-navy tracking-wide uppercase">{dest.name}</span>
-                      </div>
-
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <Badge className="bg-brand-red text-white border-0 hover:bg-brand-red-dark mb-1 px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase">
-                          {dest.visa}
-                        </Badge>
+                      {/* Circular Glass Country Badge with Real Flag Image */}
+                      <div className="absolute top-4 left-4 flex items-center gap-2.5 bg-white/95 backdrop-blur-md pl-2.5 pr-3.5 py-1.5 rounded-full shadow-lg border border-white/80 transition-transform duration-300 group-hover:scale-105">
+                        <img
+                          src={dest.flagImage}
+                          alt={`${dest.name} flag`}
+                          className="w-5 h-3.5 object-cover rounded-xs shadow-xs shrink-0"
+                        />
+                        <span className="text-xs font-extrabold text-brand-navy tracking-wider uppercase leading-none">
+                          {dest.name}
+                        </span>
                       </div>
                     </div>
                     
@@ -641,54 +922,97 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ OUR SERVICES ═══ */}
-      <section className="py-20 sm:py-28 bg-canvas">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+      {/* ═══ OUR SERVICES (WITH PARALLAX WHITE SAND BEACH BACKDROP) ═══ */}
+      <section
+        ref={servicesParallax.ref}
+        className="relative py-24 sm:py-32 overflow-hidden"
+      >
+        {/* Parallax Background with Dynamic Scroll Image Transition */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* Image 1: 4K Ultra-Sharp White Sand Beach Paradise */}
+          <div
+            className="absolute inset-0 w-full h-[150%] -top-[25%] bg-cover bg-center will-change-transform"
+            style={{
+              backgroundImage: "url('/images/beach-backdrop-1.jpg')",
+              transform: `translate3d(0, ${servicesParallax.parallaxOffset}px, 0) scale(1.08)`,
+              opacity: 1 - Math.max(0, Math.min(1, (servicesParallax.scrollProgress - 0.25) / 0.45)),
+              transition: "opacity 0.25s ease-out",
+            }}
+          />
+
+          {/* Image 2: 4K Ultra-Sharp Maldives Overwater Lagoon Sunset (Crossfades in as user scrolls through) */}
+          <div
+            className="absolute inset-0 w-full h-[150%] -top-[25%] bg-cover bg-center will-change-transform"
+            style={{
+              backgroundImage: "url('/images/beach-backdrop-2.jpg')",
+              transform: `translate3d(0, ${servicesParallax.parallaxOffset * 0.85}px, 0) scale(1.08)`,
+              opacity: Math.max(0, Math.min(1, (servicesParallax.scrollProgress - 0.25) / 0.45)),
+              transition: "opacity 0.25s ease-out",
+            }}
+          />
+
+          {/* Light, Crystal-Clear Overlay: 4K Beach, Turquoise Lagoon, & Palms are 100% visible */}
+          <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/30 via-transparent to-brand-navy/35" />
+          <div className="absolute inset-0 bg-black/10" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <ScrollReveal direction="up" delay={50}>
-            <div className="text-center mb-14">
-              <Badge className="mb-4 bg-blue-50 text-brand-navy border-blue-100 px-3 py-1 font-bold text-xs uppercase tracking-wider">
-                <FileText className="w-3.5 h-3.5 mr-1 text-brand-navy" />
-                What We Offer
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-brand-navy/70 text-white border-white/20 backdrop-blur-md px-4 py-1.5 font-bold text-xs uppercase tracking-wider shadow-lg">
+                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-yellow-300" />
+                Comprehensive Solutions
               </Badge>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-4 tracking-tight">
-                Our Visa Services
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-white mb-4 tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                Our Services
               </h2>
-              <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                We offer a comprehensive range of visa services tailored to your travel, business, and educational needs.
+              <p className="text-white text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+                We offer a comprehensive range of visa, passport, and consular services tailored to your travel, business, and legal needs.
               </p>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* 3x3 Beautified Service Tiles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {visaTypes.map(({ name, icon: Icon, description, slug }, i) => (
-              <ScrollReveal key={slug} direction="up" delay={i * 100} duration={600}>
-                <Link href={`/services/${slug}`}>
-                  <Card className="group p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer border border-gray-100 shadow-sm bg-white rounded-2xl flex flex-col justify-between h-full">
+              <ScrollReveal key={slug} direction="up" delay={i * 60} duration={600}>
+                <Link href={`/services/${slug}`} className="block h-full">
+                  <div className="h-full bg-white/95 hover:bg-white backdrop-blur-xl border border-white shadow-xl hover:shadow-2xl hover:shadow-red-500/15 rounded-3xl p-6 sm:p-7 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between group relative overflow-hidden">
+                    {/* Glowing Top Accent Strip on hover */}
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-red via-brand-red to-brand-navy opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
                     <div>
-                      <div className="w-14 h-14 rounded-2xl bg-brand-navy/5 flex items-center justify-center mb-5 group-hover:bg-brand-red group-hover:scale-110 transition-all duration-300">
-                        <Icon className="w-7 h-7 text-brand-navy group-hover:text-white transition-colors duration-300" />
+                      {/* Top Icon Container */}
+                      <div className="w-14 h-14 rounded-2xl bg-brand-navy/5 flex items-center justify-center text-brand-navy group-hover:bg-gradient-to-br group-hover:from-brand-red group-hover:to-brand-red-dark group-hover:text-white group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-red-500/25 transition-all duration-300 shadow-sm mb-5">
+                        <Icon className="w-7 h-7" />
                       </div>
-                      <h3 className="font-bold text-lg text-brand-navy mb-2 group-hover:text-brand-red transition-colors duration-300">
+
+                      <h3 className="font-extrabold text-xl text-brand-navy mb-2.5 group-hover:text-brand-red transition-colors duration-300">
                         {name}
                       </h3>
-                      <p className="text-muted text-sm leading-relaxed">{description}</p>
+                      <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
+                        {description}
+                      </p>
                     </div>
-                    <div className="mt-6 flex items-center gap-1.5 text-brand-red text-sm font-semibold transition-all duration-300 group-hover:translate-x-1">
-                      <span>Learn requirements</span>
-                      <ArrowRight className="w-4 h-4" />
+
+                    <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-brand-red text-xs font-bold transition-all duration-300 group-hover:translate-x-1">
+                      <span>Learn requirements & apply</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
-                  </Card>
+                  </div>
                 </Link>
               </ScrollReveal>
             ))}
           </div>
 
           <ScrollReveal direction="up" delay={200}>
-            <div className="text-center mt-12">
+            <div className="text-center mt-14">
               <Link href="/services">
-                <Button variant="outline" size="lg" className="gap-2 font-bold hover:bg-brand-navy hover:text-white transition-colors duration-300">
-                  View All Visa Services
+                <Button
+                  size="lg"
+                  className="gap-2 font-bold bg-white text-brand-navy hover:bg-brand-red hover:text-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-xl px-8 cursor-pointer"
+                >
+                  View All Services
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
@@ -723,7 +1047,7 @@ export default function HomePage() {
             <ScrollReveal direction="left" delay={100} duration={800} className="md:col-span-2 md:row-span-2">
               <div className="relative overflow-hidden rounded-3xl h-[450px] group shadow-xl border border-gray-100/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
                 <img
-                  src="/images/family-vacation.png"
+                  src="/images/family-vacation.jpg"
                   alt="Happy family on a vacation trip"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -739,7 +1063,7 @@ export default function HomePage() {
             <ScrollReveal direction="right" delay={200} duration={800} className="md:col-span-2">
               <div className="relative overflow-hidden rounded-3xl h-[213px] group shadow-xl border border-gray-100/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
                 <img
-                  src="/images/business-trip.png"
+                  src="/images/business-trip.jpg"
                   alt="Business trip operations"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -755,7 +1079,7 @@ export default function HomePage() {
             <ScrollReveal direction="up" delay={300} duration={800}>
               <div className="relative overflow-hidden rounded-3xl h-[213px] group shadow-xl border border-gray-100/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
                 <img
-                  src="/images/student-life.png"
+                  src="/images/student-life.jpg"
                   alt="International student life"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -771,7 +1095,7 @@ export default function HomePage() {
             <ScrollReveal direction="up" delay={400} duration={800}>
               <div className="relative overflow-hidden rounded-3xl h-[213px] group shadow-xl border border-gray-100/50 hover:shadow-2xl transition-all duration-500 hover:-translate-y-1">
                 <img
-                  src="/images/travel-adventure.png"
+                  src="/images/travel-adventure.jpg"
                   alt="Travel adventure sightseeing"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -813,20 +1137,24 @@ export default function HomePage() {
 
             {[
               { step: "01", icon: Globe, title: "Select Destination", desc: "Choose your origin and destination country, then pick your visa type.", color: "from-brand-red to-brand-red-dark", glow: "group-hover:shadow-red-500/20" },
-              { step: "02", icon: FileText, title: "Complete Application", desc: "Fill in your application form with personal and travel details.", color: "from-brand-navy to-brand-navy-dark", glow: "group-hover:shadow-blue-500/20" },
+              { step: "02", icon: FileText, title: "Submit Order Form", desc: "Fill in your application form with personal and travel details.", color: "from-brand-navy to-brand-navy-dark", glow: "group-hover:shadow-blue-500/20" },
               { step: "03", icon: Upload, title: "Upload Documents", desc: "Securely upload your passport, photos, and supporting documents.", color: "from-indigo-600 to-indigo-800", glow: "group-hover:shadow-indigo-500/20" },
               { step: "04", icon: CheckCircle, title: "Receive Your Visa", desc: "Track your application in real-time and receive your approved visa.", color: "from-emerald-600 to-emerald-800", glow: "group-hover:shadow-emerald-500/20" },
             ].map(({ step, icon: Icon, title, desc, color, glow }, i) => (
               <ScrollReveal key={step} direction="up" delay={i * 150} duration={600}>
-                <div className="relative text-center group bg-white p-6 rounded-2xl border border-gray-100 hover:shadow-xl transition-all duration-300 h-full">
-                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 relative z-10 ${glow}`}>
-                    <Icon className="w-8 h-8 text-white" />
+                <div className="relative text-center group bg-white p-7 rounded-2xl border border-gray-100 hover:shadow-xl transition-all duration-300 h-full flex flex-col justify-between overflow-hidden">
+                  {/* High-visibility stylish step badge */}
+                  <div className="absolute top-4 right-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase bg-brand-navy/10 text-brand-navy border border-brand-navy/15 group-hover:bg-brand-red group-hover:text-white group-hover:border-transparent transition-all duration-300 shadow-sm">
+                    Step {step}
                   </div>
-                  <div className="absolute top-4 right-4 text-3xl font-black text-gray-100 group-hover:text-brand-red/10 transition-colors duration-300 select-none">
-                    {step}
+
+                  <div className="pt-2">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center mx-auto mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 relative z-10 ${glow}`}>
+                      <Icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="font-bold text-lg text-brand-navy mb-2">{title}</h3>
+                    <p className="text-muted text-sm leading-relaxed">{desc}</p>
                   </div>
-                  <h3 className="font-bold text-lg text-brand-navy mb-2">{title}</h3>
-                  <p className="text-muted text-sm leading-relaxed">{desc}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -957,42 +1285,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ NEWSLETTER ═══ */}
-      <section className="py-20 sm:py-28 bg-canvas">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <ScrollReveal direction="zoom" delay={100} duration={850}>
-            <div className="bg-white rounded-3xl shadow-xl p-8 sm:p-12 border border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-red to-brand-red-dark flex items-center justify-center mx-auto mb-6 shadow-md">
-                <Mail className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mb-3 tracking-tight">
-                Get Free Visa Advice
-              </h2>
-              <p className="text-muted text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
-                Subscribe to our newsletter for the latest visa regulations, embassy travel updates, and premium offers.
-              </p>
-              <form
-                className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <input
-                  type="email"
-                  placeholder="Enter your email address"
-                  className="flex-1 h-12 px-4 rounded-[var(--radius-lg)] border border-gray-200 bg-gray-50 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-transparent transition-all"
-                  required
-                />
-                <Button className="h-12 px-6 gap-2 shadow-lg shadow-red-500/25 bg-brand-red hover:bg-brand-red-dark text-xs sm:text-sm font-bold transition-all duration-300">
-                  <Send className="w-4 h-4" />
-                  Subscribe
-                </Button>
-              </form>
-              <p className="text-[10px] text-gray-400 mt-4 font-semibold tracking-wide">
-                No spam. Unsubscribe at any time. We strictly respect your privacy.
-              </p>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+      {/* ═══ VISA INQUIRY / CONTACT FORM ═══ */}
+      <ContactInquirySection />
 
       <Footer />
     </main>

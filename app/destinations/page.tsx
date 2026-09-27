@@ -40,7 +40,7 @@ export default function DestinationsPage() {
 
       <section className="bg-gradient-to-br from-brand-navy via-brand-navy-dark to-[#001030] pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">Our Destinations</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">Popular Visa Destinations</h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto">
             Explore visa services for 50+ countries worldwide. Find your destination and start your application today.
           </p>
