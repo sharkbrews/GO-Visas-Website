@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { Navbar } from "@/components/public/navbar";
 import { Footer } from "@/components/public/footer";
 import {
@@ -17,6 +18,7 @@ import {
   Clock,
   HeadphonesIcon,
   DollarSign,
+  PoundSterling,
   Star,
   ChevronRight,
   ChevronLeft,
@@ -55,6 +57,9 @@ const destinations = [
   { name: "UAE", flag: "🇦🇪", flagImage: "/images/flags/ae.png", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/destinations/uae.jpg" },
   { name: "Japan", flag: "🇯🇵", flagImage: "/images/flags/jp.png", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/destinations/japan.jpg" },
   { name: "India", flag: "🇮🇳", flagImage: "/images/flags/in.png", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/destinations/india.jpg" },
+  { name: "France", flag: "🇫🇷", flagImage: "/images/flags/fr.png", visa: "Schengen Visa", price: 119, slug: "france", image: "/images/destinations/france.jpg" },
+  { name: "Switzerland", flag: "🇨🇭", flagImage: "/images/flags/ch.png", visa: "Schengen Visa", price: 129, slug: "switzerland", image: "/images/destinations/switzerland.jpg" },
+  { name: "Netherlands", flag: "🇳🇱", flagImage: "/images/flags/nl.png", visa: "Schengen Visa", price: 119, slug: "netherlands", image: "/images/destinations/netherlands.jpg" },
 ];
 
 const visaTypes = [
@@ -101,10 +106,10 @@ const visaTypes = [
     slug: "counsellor-services",
   },
   {
-    name: "Family Visa",
+    name: "Family Visit Visa",
     icon: Heart,
     tag: "Reunion",
-    description: "Spouse, dependent child, and parent visas with thorough proof-of-relationship document verification.",
+    description: "Reunite with your loved ones with our professional Family Visit Visa support, helping you visit friends, siblings, parents and relatives with confidence.",
     slug: "family-visa",
   },
   {
@@ -132,10 +137,10 @@ const testimonials = [
 ];
 
 const stats = [
-  { label: "Visas Processed", value: 10000, suffix: "+" },
+  { label: "Visas Processed", value: 6000, suffix: "+" },
   { label: "Countries Covered", value: 50, suffix: "+" },
   { label: "Years Experience", value: 12, suffix: "+" },
-  { label: "Approval Rate", value: 98, suffix: "%" },
+  { label: "Approval Rate", value: 97, suffix: "%" },
 ];
 
 const originCountries = [
@@ -154,24 +159,39 @@ const destinationCountries: Record<string, { id: string; name: string; flag: str
     { id: "d4", name: "UAE", flag: "🇦🇪" },
     { id: "d5", name: "Japan", flag: "🇯🇵" },
     { id: "d6", name: "India", flag: "🇮🇳" },
+    { id: "d7", name: "France", flag: "🇫🇷" },
+    { id: "d8", name: "Switzerland", flag: "🇨🇭" },
+    { id: "d9", name: "Netherlands", flag: "🇳🇱" },
   ],
   "2": [
     { id: "d1", name: "United States", flag: "🇺🇸" },
     { id: "d2", name: "Canada", flag: "🇨🇦" },
     { id: "d3", name: "Australia", flag: "🇦🇺" },
     { id: "d4", name: "UAE", flag: "🇦🇪" },
+    { id: "d7", name: "France", flag: "🇫🇷" },
+    { id: "d8", name: "Switzerland", flag: "🇨🇭" },
+    { id: "d9", name: "Netherlands", flag: "🇳🇱" },
   ],
   "3": [
     { id: "d1", name: "United States", flag: "🇺🇸" },
     { id: "d4", name: "UAE", flag: "🇦🇪" },
+    { id: "d7", name: "France", flag: "🇫🇷" },
+    { id: "d8", name: "Switzerland", flag: "🇨🇭" },
+    { id: "d9", name: "Netherlands", flag: "🇳🇱" },
   ],
   "4": [
     { id: "d1", name: "United States", flag: "🇺🇸" },
     { id: "d2", name: "Canada", flag: "🇨🇦" },
+    { id: "d7", name: "France", flag: "🇫🇷" },
+    { id: "d8", name: "Switzerland", flag: "🇨🇭" },
+    { id: "d9", name: "Netherlands", flag: "🇳🇱" },
   ],
   "5": [
     { id: "d1", name: "United States", flag: "🇺🇸" },
     { id: "d4", name: "UAE", flag: "🇦🇪" },
+    { id: "d7", name: "France", flag: "🇫🇷" },
+    { id: "d8", name: "Switzerland", flag: "🇨🇭" },
+    { id: "d9", name: "Netherlands", flag: "🇳🇱" },
   ],
 };
 
@@ -225,41 +245,61 @@ function useInView(threshold: number = 0.2) {
   return { ref, isInView };
 }
 
-// ─── Section Parallax Scroll Hook ───
+// ─── Self-Contained High-Performance Parallax Services Backdrop ───
 
-function useSectionParallax() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [parallaxOffset, setParallaxOffset] = useState(0);
+function ParallaxServicesBackground() {
+  const bgRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let ticking = false;
+    let animationFrameId: number;
 
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          if (ref.current) {
-            const rect = ref.current.getBoundingClientRect();
-            const windowHeight = window.innerHeight;
-            const totalDistance = rect.height + windowHeight;
-            const currentPos = windowHeight - rect.top;
-            const progress = Math.min(Math.max(currentPos / totalDistance, 0), 1);
-            setScrollProgress(progress);
-            // Dynamic pronounced parallax glide (260px depth movement)
-            setParallaxOffset((progress - 0.5) * 260);
-          }
-          ticking = false;
-        });
-        ticking = true;
+      if (!bgRef.current) return;
+      const parent = bgRef.current.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // Only calculate and transform when section is in or near the viewport
+      if (rect.top <= windowHeight && rect.bottom >= 0) {
+        // True depth parallax: as user scrolls down, background glides smoothly downward
+        const relativeCenter = rect.top + rect.height / 2 - windowHeight / 2;
+        const offset = -relativeCenter * 0.36;
+        bgRef.current.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.22)`;
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    const onScroll = () => {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = requestAnimationFrame(handleScroll);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(animationFrameId);
+    };
   }, []);
 
-  return { ref, scrollProgress, parallaxOffset };
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {/* Crystal-Clear 4K Luxury Tropical Beach Backdrop with Real Parallax Depth Glide */}
+      <div
+        ref={bgRef}
+        className="absolute inset-x-0 -top-[25%] -bottom-[25%] w-full h-[150%] bg-cover bg-center will-change-transform"
+        style={{
+          backgroundImage: "url('/images/services-backdrop-clean.jpg')",
+          transform: "translate3d(0, 0, 0) scale(1.18)",
+        }}
+      />
+
+      {/* Balanced, Crystal-Clear Overlay: Beach, Ocean, and Palms remain vivid while text is perfectly legible */}
+      <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/70 via-brand-navy/35 to-brand-navy/70" />
+      <div className="absolute inset-0 bg-black/15" />
+    </div>
+  );
 }
 
 // ─── Scroll Reveal Wrapper ───
@@ -268,7 +308,7 @@ function ScrollReveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 800,
+  duration = 500,
   className = "",
 }: {
   children: React.ReactNode;
@@ -282,19 +322,19 @@ function ScrollReveal({
   const getDirectionStyles = () => {
     switch (direction) {
       case "up":
-        return "translate-y-12";
+        return "translate-y-3";
       case "down":
-        return "-translate-y-12";
+        return "-translate-y-3";
       case "left":
-        return "translate-x-12";
+        return "translate-x-3";
       case "right":
-        return "-translate-x-12";
+        return "-translate-x-3";
       case "fade":
         return "";
       case "zoom":
-        return "scale-95";
+        return "scale-[0.98]";
       default:
-        return "translate-y-12";
+        return "translate-y-3";
     }
   };
 
@@ -305,7 +345,7 @@ function ScrollReveal({
         transitionDuration: `${duration}ms`,
         transitionDelay: `${delay}ms`,
       }}
-      className={`opacity-0 transition-all ease-out ${
+      className={`opacity-0 transition-all ease-out will-change-[transform,opacity] ${
         isInView
           ? "opacity-100 translate-y-0 translate-x-0 scale-100"
           : getDirectionStyles()
@@ -325,6 +365,21 @@ function CountrySelector() {
   const [originOpen, setOriginOpen] = useState(false);
   const [destOpen, setDestOpen] = useState(false);
   const [visaOpen, setVisaOpen] = useState(false);
+
+  const selectorRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns on click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (selectorRef.current && !selectorRef.current.contains(event.target as Node)) {
+        setOriginOpen(false);
+        setDestOpen(false);
+        setVisaOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const availableDestinations = origin ? destinationCountries[origin] || [] : [];
 
@@ -351,32 +406,47 @@ function CountrySelector() {
   };
 
   return (
-    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-5 sm:p-6 w-full border border-gray-100/50 text-left">
+    <div
+      ref={selectorRef}
+      className="relative z-30 bg-white rounded-2xl shadow-2xl p-5 sm:p-6 w-full border border-gray-100 text-left"
+    >
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5 text-left">
         {/* Origin / Nationality */}
-        <div className="relative text-left">
+        <div className={`relative text-left ${originOpen ? "z-50" : "z-30"}`}>
           <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
             My Nationality
           </label>
           <button
+            type="button"
             onClick={() => { setOriginOpen(!originOpen); setDestOpen(false); setVisaOpen(false); }}
-            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors text-left focus:outline-none"
+            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors text-left focus:outline-none cursor-pointer"
           >
-            <span className={selectedOrigin ? "text-gray-900" : "text-gray-400"}>
-              {selectedOrigin ? `${selectedOrigin.flag} ${selectedOrigin.name}` : "Select nationality"}
+            <span className={selectedOrigin ? "text-gray-900 flex items-center gap-2 truncate" : "text-gray-400"}>
+              {selectedOrigin ? (
+                <>
+                  <CountryFlag flag={selectedOrigin.flag} name={selectedOrigin.name} />
+                  <span className="truncate">{selectedOrigin.name}</span>
+                </>
+              ) : (
+                "Select nationality"
+              )}
             </span>
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
           </button>
           {originOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
+            <div
+              style={{ backgroundColor: "#ffffff" }}
+              className="absolute left-0 right-0 z-50 mt-1.5 w-full bg-white border border-gray-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-left py-1 ring-1 ring-black/5"
+            >
               {originCountries.map((c) => (
                 <button
                   key={c.id}
+                  type="button"
                   onClick={() => handleOriginChange(c.id)}
-                  className="w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3.5 py-2.5 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors flex items-center gap-2.5 text-gray-800 cursor-pointer"
                 >
-                  <span className="text-sm">{c.flag}</span>
-                  {c.name}
+                  <CountryFlag flag={c.flag} name={c.name} />
+                  <span>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -384,30 +454,42 @@ function CountrySelector() {
         </div>
 
         {/* Destination Country */}
-        <div className="relative text-left">
+        <div className={`relative text-left ${destOpen ? "z-50" : "z-20"}`}>
           <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
             Destination
           </label>
           <button
+            type="button"
             onClick={() => { if (origin) { setDestOpen(!destOpen); setOriginOpen(false); setVisaOpen(false); }}}
             disabled={!origin}
-            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left focus:outline-none"
+            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left focus:outline-none cursor-pointer"
           >
-            <span className={selectedDest ? "text-gray-900" : "text-gray-400"}>
-              {selectedDest ? `${selectedDest.flag} ${selectedDest.name}` : "Select destination"}
+            <span className={selectedDest ? "text-gray-900 flex items-center gap-2 truncate" : "text-gray-400"}>
+              {selectedDest ? (
+                <>
+                  <CountryFlag flag={selectedDest.flag} name={selectedDest.name} />
+                  <span className="truncate">{selectedDest.name}</span>
+                </>
+              ) : (
+                "Select destination"
+              )}
             </span>
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
           </button>
           {destOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
+            <div
+              style={{ backgroundColor: "#ffffff" }}
+              className="absolute left-0 right-0 z-50 mt-1.5 w-full bg-white border border-gray-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-left py-1 ring-1 ring-black/5"
+            >
               {availableDestinations.map((c) => (
                 <button
                   key={c.id}
+                  type="button"
                   onClick={() => handleDestChange(c.id)}
-                  className="w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3.5 py-2.5 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors flex items-center gap-2.5 text-gray-800 cursor-pointer"
                 >
-                  <span className="text-sm">{c.flag}</span>
-                  {c.name}
+                  <CountryFlag flag={c.flag} name={c.name} />
+                  <span>{c.name}</span>
                 </button>
               ))}
             </div>
@@ -415,27 +497,32 @@ function CountrySelector() {
         </div>
 
         {/* Service Required */}
-        <div className="relative text-left">
+        <div className={`relative text-left ${visaOpen ? "z-50" : "z-10"}`}>
           <label className="block text-left text-[11px] font-bold text-brand-navy mb-1.5 uppercase tracking-wider pl-0.5">
             Service Required
           </label>
           <button
+            type="button"
             onClick={() => { if (destination) { setVisaOpen(!visaOpen); setOriginOpen(false); setDestOpen(false); }}}
             disabled={!destination}
-            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left focus:outline-none"
+            className="w-full flex items-center justify-between gap-2 h-11 px-3.5 bg-gray-50 border border-gray-200 rounded-[var(--radius-lg)] text-xs font-semibold hover:border-brand-red transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-left focus:outline-none cursor-pointer"
           >
-            <span className={visaType ? "text-gray-900" : "text-gray-400"}>
+            <span className={visaType ? "text-gray-900 truncate" : "text-gray-400"}>
               {visaType || "Select service"}
             </span>
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
           </button>
           {visaOpen && (
-            <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-[var(--radius-lg)] shadow-lg max-h-48 overflow-y-auto animate-scale-in text-left">
+            <div
+              style={{ backgroundColor: "#ffffff" }}
+              className="absolute left-0 right-0 z-50 mt-1.5 w-full bg-white border border-gray-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-left py-1 ring-1 ring-black/5"
+            >
               {visaTypesForSelector.map((v) => (
                 <button
                   key={v}
+                  type="button"
                   onClick={() => { setVisaType(v); setVisaOpen(false); }}
-                  className="w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors"
+                  className="w-full text-left px-3.5 py-2.5 text-xs font-semibold hover:bg-red-50 hover:text-brand-red transition-colors text-gray-800 cursor-pointer"
                 >
                   {v}
                 </button>
@@ -447,7 +534,7 @@ function CountrySelector() {
 
       <Link href={getApplyUrl()}>
         <Button
-          className="w-full h-11 text-xs font-bold gap-2 shadow-lg shadow-red-500/20 bg-brand-red hover:bg-brand-red-dark transition-all duration-300"
+          className="w-full h-11 text-xs font-bold gap-2 shadow-lg shadow-red-500/20 bg-brand-red hover:bg-brand-red-dark transition-all duration-300 cursor-pointer"
           disabled={!origin || !destination || !visaType}
         >
           <Search className="w-4 h-4" />
@@ -551,10 +638,10 @@ function ContactInquirySection() {
               Quick Assistance
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-3 tracking-tight">
-              Get in Touch With Our Visa Specialists
+              Our Specialists Are Here to Help
             </h2>
             <p className="text-muted text-base max-w-xl mx-auto leading-relaxed">
-              Have questions about your visa requirements or application? Send us an inquiry and our team will get back to you within 15 minutes.
+              Have questions about your travel plans and visa or OCI requirements?  Our team will provide clear, professional guidance to help you understand your options and next steps.
             </p>
           </div>
         </ScrollReveal>
@@ -607,16 +694,22 @@ function ContactInquirySection() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
-                      Email Address *
+                      Service of Interest
                     </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
-                    />
+                    <select
+                      value={service}
+                      onChange={(e) => setService(e.target.value)}
+                      className="w-full h-12 px-3.5 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all cursor-pointer"
+                    >
+                      <option value="Tourist Visa">🏖️ Tourist Visa</option>
+                      <option value="Business Visa">💼 Business Visa</option>
+                      <option value="Student Visa">🎓 Student Visa</option>
+                      <option value="Passport Services">🛂 Passport Services</option>
+                      <option value="OCI Services">🏛️ OCI Services</option>
+                      <option value="Counsellor Services">⚖️ Counsellor Services</option>
+                      <option value="Family Visit Visa">👨‍👩‍👧‍👦 Family Visit Visa</option>
+                      <option value="Other">🌍 Other Inquiry</option>
+                    </select>
                   </div>
                 </div>
 
@@ -637,28 +730,22 @@ function ContactInquirySection() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
-                      Service of Interest
+                      Email Address *
                     </label>
-                    <select
-                      value={service}
-                      onChange={(e) => setService(e.target.value)}
-                      className="w-full h-12 px-3.5 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all cursor-pointer"
-                    >
-                      <option value="Tourist Visa">🏖️ Tourist Visa</option>
-                      <option value="Business Visa">💼 Business Visa</option>
-                      <option value="Student Visa">🎓 Student Visa</option>
-                      <option value="Passport Services">🛂 Passport Services</option>
-                      <option value="OCI Services">🏛️ OCI Services</option>
-                      <option value="Counsellor Services">⚖️ Counsellor Services</option>
-                      <option value="Family Visa">👨‍👩‍👧‍👦 Family Visa</option>
-                      <option value="Other">🌍 Other Inquiry</option>
-                    </select>
+                    <input
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                    />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
-                    How Can We Help You? *
+                    Your Question *
                   </label>
                   <textarea
                     required
@@ -715,7 +802,6 @@ function ContactInquirySection() {
 
 export default function HomePage() {
   const statsSection = useInView(0.3);
-  const servicesParallax = useSectionParallax();
   const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   // Auto-scroll testimonials
@@ -753,12 +839,14 @@ export default function HomePage() {
               {/* Animated Sparkles Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-white/90 text-xs sm:text-sm mb-6 animate-fade-in">
                 <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-                <span>Trusted by 10,000+ customers worldwide</span>
+                <span>Trusted by 6000+ clients</span>
               </div>
 
               {/* Catchy Headline */}
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white mb-6 leading-tight animate-fade-in-up tracking-tight">
-                Your Global Journey
+                Your Journey
+                <br />
+                Beyond Borders
                 <br />
                 <span className="bg-gradient-to-r from-brand-red-light to-brand-red bg-clip-text text-transparent">
                   Starts Here.
@@ -767,27 +855,42 @@ export default function HomePage() {
 
               {/* Subheadline */}
               <p className="text-sm sm:text-base md:text-lg text-white/70 mb-8 max-w-xl animate-fade-in-up delay-200 leading-relaxed">
-                Fast, reliable UK-based visa services for over 50+ destinations worldwide.
-                Expert consultants, transparent pricing, and seamless application tracking.
+                From holiday visas to business and family travel, we provide professional visa support for 60+ destinations worldwide, with clear guidance and a straightforward application process.
               </p>
 
-              {/* Country Selector Widget Container */}
-              <div className="animate-fade-in-up delay-300 w-full max-w-xl">
+              {/* Country Selector Widget Container with high z-index to avoid overlap */}
+              <div className="relative z-30 animate-fade-in-up delay-300 w-full max-w-xl">
                 <CountrySelector />
               </div>
 
               {/* Trust badges footer */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 mt-8 animate-fade-in delay-500">
+              <div className="relative z-10 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 mt-8 animate-fade-in delay-500">
                 {[
-                  { icon: Users, label: "10,000+ Visas" },
-                  { icon: Award, label: "98% Approval" },
-                  { icon: Star, label: "5-Star Google Reviews" },
-                ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 text-white/80 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/10 shadow-sm">
-                    <Icon className={`w-3.5 h-3.5 ${label.includes("Google") ? "text-amber-400 fill-amber-400" : "text-brand-red-light"}`} />
-                    <span className="text-[10px] sm:text-xs font-semibold tracking-wide uppercase">{label}</span>
-                  </div>
-                ))}
+                  { icon: Users, label: "6000+ Visas Processed" },
+                  { icon: Award, label: "97% Approval Rate" },
+                  { icon: Star, label: "5.0/5 Google Customer Rating", href: "#customer-reviews" },
+                ].map(({ icon: Icon, label, href }) => {
+                  if (href) {
+                    return (
+                      <a
+                        key={label}
+                        href={href}
+                        className="flex items-center gap-2 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/15 hover:border-white/35 shadow-sm transition-all duration-300 cursor-pointer group/rating"
+                      >
+                        <Icon className="w-3.5 h-3.5 text-amber-400 fill-amber-400 group-hover/rating:scale-110 transition-transform" />
+                        <span className="text-[10px] sm:text-xs font-semibold tracking-wide uppercase underline-offset-2 group-hover/rating:underline">
+                          {label}
+                        </span>
+                      </a>
+                    );
+                  }
+                  return (
+                    <div key={label} className="flex items-center gap-2 text-white/80 bg-white/10 backdrop-blur-xs px-3.5 py-1.5 rounded-full border border-white/10 shadow-sm">
+                      <Icon className="w-3.5 h-3.5 text-brand-red-light" />
+                      <span className="text-[10px] sm:text-xs font-semibold tracking-wide uppercase">{label}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -813,7 +916,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <div className="text-[10px] sm:text-xs text-gray-500 font-medium">Approval Rate</div>
-                  <div className="text-sm sm:text-base font-bold text-brand-navy">98% Verified</div>
+                  <div className="text-sm sm:text-base font-bold text-brand-navy">97% Verified</div>
                 </div>
               </div>
 
@@ -824,7 +927,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <div className="text-[10px] sm:text-xs text-gray-500 font-medium">Processing Time</div>
-                  <div className="text-sm sm:text-base font-bold text-brand-navy">5 Days Average</div>
+                  <div className="text-sm sm:text-base font-bold text-brand-navy">7 Days</div>
                 </div>
               </div>
 
@@ -922,39 +1025,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ OUR SERVICES (WITH PARALLAX WHITE SAND BEACH BACKDROP) ═══ */}
-      <section
-        ref={servicesParallax.ref}
-        className="relative py-24 sm:py-32 overflow-hidden"
-      >
-        {/* Parallax Background with Dynamic Scroll Image Transition */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {/* Image 1: 4K Ultra-Sharp White Sand Beach Paradise */}
-          <div
-            className="absolute inset-0 w-full h-[150%] -top-[25%] bg-cover bg-center will-change-transform"
-            style={{
-              backgroundImage: "url('/images/beach-backdrop-1.jpg')",
-              transform: `translate3d(0, ${servicesParallax.parallaxOffset}px, 0) scale(1.08)`,
-              opacity: 1 - Math.max(0, Math.min(1, (servicesParallax.scrollProgress - 0.25) / 0.45)),
-              transition: "opacity 0.25s ease-out",
-            }}
-          />
-
-          {/* Image 2: 4K Ultra-Sharp Maldives Overwater Lagoon Sunset (Crossfades in as user scrolls through) */}
-          <div
-            className="absolute inset-0 w-full h-[150%] -top-[25%] bg-cover bg-center will-change-transform"
-            style={{
-              backgroundImage: "url('/images/beach-backdrop-2.jpg')",
-              transform: `translate3d(0, ${servicesParallax.parallaxOffset * 0.85}px, 0) scale(1.08)`,
-              opacity: Math.max(0, Math.min(1, (servicesParallax.scrollProgress - 0.25) / 0.45)),
-              transition: "opacity 0.25s ease-out",
-            }}
-          />
-
-          {/* Light, Crystal-Clear Overlay: 4K Beach, Turquoise Lagoon, & Palms are 100% visible */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/30 via-transparent to-brand-navy/35" />
-          <div className="absolute inset-0 bg-black/10" />
-        </div>
+      {/* ═══ OUR SERVICES (WITH CRYSTAL-CLEAR 4K LUXURY PARALLAX BEACH BACKDROP) ═══ */}
+      <section className="relative py-24 sm:py-32 overflow-hidden bg-brand-navy">
+        <ParallaxServicesBackground />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <ScrollReveal direction="up" delay={50}>
@@ -967,7 +1040,7 @@ export default function HomePage() {
                 Our Services
               </h2>
               <p className="text-white text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
-                We offer a comprehensive range of visa, passport, and consular services tailored to your travel, business, and legal needs.
+                From visas and passports to OCI and consular services, we provide expert assistance tailored to your individual travel, business and documentation requirements.
               </p>
             </div>
           </ScrollReveal>
@@ -1032,10 +1105,10 @@ export default function HomePage() {
                 Life Beyond Visas
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-4 tracking-tight">
-                Where Will You Go Next?
+                Your Journey. Your Destination. Your Story.
               </h2>
               <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                From reuniting with family to expanding global business operations or studying abroad, we help pave your way.
+                Plan your perfect holiday packages which is designed and tailor made  around you.
               </p>
             </div>
           </ScrollReveal>
@@ -1123,10 +1196,10 @@ export default function HomePage() {
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-4 tracking-tight">
                 How It Works
-            </h2>
+              </h2>
               <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                Get your visa in 4 simple steps. Our streamlined process makes visa applications effortless and online.
-            </p>
+                Get Your Visa in 4 Simple Steps. Our simple, streamlined online process makes applying for your visa quick, easy and hassle-free.
+              </p>
             </div>
           </ScrollReveal>
 
@@ -1136,10 +1209,10 @@ export default function HomePage() {
             <div className="hidden lg:block absolute top-16 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-brand-red via-brand-navy to-emerald-500 opacity-20" />
 
             {[
-              { step: "01", icon: Globe, title: "Select Destination", desc: "Choose your origin and destination country, then pick your visa type.", color: "from-brand-red to-brand-red-dark", glow: "group-hover:shadow-red-500/20" },
-              { step: "02", icon: FileText, title: "Submit Order Form", desc: "Fill in your application form with personal and travel details.", color: "from-brand-navy to-brand-navy-dark", glow: "group-hover:shadow-blue-500/20" },
-              { step: "03", icon: Upload, title: "Upload Documents", desc: "Securely upload your passport, photos, and supporting documents.", color: "from-indigo-600 to-indigo-800", glow: "group-hover:shadow-indigo-500/20" },
-              { step: "04", icon: CheckCircle, title: "Receive Your Visa", desc: "Track your application in real-time and receive your approved visa.", color: "from-emerald-600 to-emerald-800", glow: "group-hover:shadow-emerald-500/20" },
+              { step: "01", icon: Globe, title: "Submit Your Order", desc: "Choose your service and place an order with us.", color: "from-brand-red to-brand-red-dark", glow: "group-hover:shadow-red-500/20" },
+              { step: "02", icon: Mail, title: "Attach & Email", desc: "Share the requirements for processing.", color: "from-brand-navy to-brand-navy-dark", glow: "group-hover:shadow-blue-500/20" },
+              { step: "03", icon: FileText, title: "Final For Submission", desc: "We will finalise your application file for submission.", color: "from-indigo-600 to-indigo-800", glow: "group-hover:shadow-indigo-500/20" },
+              { step: "04", icon: CheckCircle, title: "Receive Your Outcome", desc: "Track your application status and receive the final outcome.", color: "from-emerald-600 to-emerald-800", glow: "group-hover:shadow-emerald-500/20" },
             ].map(({ step, icon: Icon, title, desc, color, glow }, i) => (
               <ScrollReveal key={step} direction="up" delay={i * 150} duration={600}>
                 <div className="relative text-center group bg-white p-7 rounded-2xl border border-gray-100 hover:shadow-xl transition-all duration-300 h-full flex flex-col justify-between overflow-hidden">
@@ -1184,11 +1257,11 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { icon: Users, title: "Expert Consultants", desc: "Our team of experienced immigration experts guide you through every step of the visa process." },
-              { icon: Lock, title: "Secure Data Handling", desc: "Your documents are encrypted and safely stored. We strictly take your privacy seriously." },
+              { icon: Lock, title: "Secure Data Handling", desc: "We take the security and confidentiality of your personal information seriously and handle your documents responsibly throughout your application." },
               { icon: TrendingUp, title: "Real-Time Tracking", desc: "Track your application status 24/7 in our client portal from submission to embassy collection." },
-              { icon: DollarSign, title: "Competitive Pricing", desc: "Transparent prices with no hidden charges. Choose standard or priority processing models." },
+              { icon: PoundSterling, title: "Competitive Pricing", desc: "Transparent prices with no hidden charges. Choose standard or priority processing models." },
               { icon: HeadphonesIcon, title: "Dedicated Support", desc: "Get real human assistance via WhatsApp, email, or telephone. We are always responsive." },
-              { icon: Shield, title: "Service Guarantee", desc: "In the highly unlikely event that we cannot process your application, get a transparent refund." },
+              { icon: Shield, title: "Service Guarantee", desc: "We’re here to support you every step of the way. If your visa application is unsuccessful, we’ll review the outcome and, where appropriate, help you reapply without an additional handling fee." },
             ].map(({ icon: Icon, title, desc }, i) => (
               <ScrollReveal key={title} direction="up" delay={i * 100} duration={600}>
                 <Card className="p-6 border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 bg-white group rounded-2xl h-full">
@@ -1233,7 +1306,7 @@ export default function HomePage() {
       </section>
 
       {/* ═══ TESTIMONIALS ═══ */}
-      <section className="py-20 sm:py-28 bg-white overflow-hidden">
+      <section id="customer-reviews" className="py-20 sm:py-28 bg-white overflow-hidden scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <ScrollReveal direction="up" delay={50}>
@@ -1243,10 +1316,10 @@ export default function HomePage() {
                 Customer Reviews
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-4 tracking-tight">
-                What Our Customers Say
+                Real Experiences. Real Customers.
               </h2>
               <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                Read real reviews from thousands of satisfied travelers who successfully obtained their visa via GO VISAS.
+                Discover why customers choose GO VISAS for professional, reliable support throughout their visa application journey.
               </p>
             </div>
           </ScrollReveal>

@@ -17,6 +17,7 @@ import {
   ArrowRight,
   Zap,
   Plane,
+  Mail,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -25,62 +26,50 @@ export default function HowItWorksPage() {
     {
       step: 1,
       icon: Globe,
-      title: "Select Your Destination",
-      description: "Choose your origin and destination country from our list of 50+ supported nations. Then select the visa type that fits your travel purpose — tourist, business, student, or family.",
+      title: "Submit Your Order",
+      description: "Choose your service and place an order with us.",
       details: [
-        "Our smart selector only shows valid country pairings",
-        "View processing times and pricing upfront",
-        "Multiple visa types available per destination",
+        "Select your origin and destination country",
+        "Choose tourist, business, student, or consular visa services",
+        "Transparent pricing with no hidden charges",
       ],
       color: "from-brand-red to-brand-red-dark",
     },
     {
       step: 2,
-      icon: FileText,
-      title: "Submit Order Form",
-      description: "Fill in a tailored application form specific to your visa type and destination. Each form is designed to collect exactly what the embassy requires.",
+      icon: Mail,
+      title: "Attach & Email",
+      description: "Share the requirements for processing.",
       details: [
-        "Dynamic forms with helpful hints for every field",
-        "Save your progress and return anytime",
-        "Auto-validation ensures no mistakes",
+        "Receive clear, personalized checklist of needed documents",
+        "Securely email or upload your paperwork",
+        "Pre-verification by senior consultants to eliminate errors",
       ],
       color: "from-brand-navy to-brand-navy-dark",
     },
     {
       step: 3,
-      icon: Upload,
-      title: "Upload Your Documents",
-      description: "Securely upload your passport scan, photos, bank statements, and any other required documents. Our system checks document quality automatically.",
+      icon: FileText,
+      title: "Final For Submission",
+      description: "We will finalise your application file for submission.",
       details: [
-        "Drag-and-drop file upload interface",
-        "Accepted formats: PDF, JPG, PNG",
-        "Encrypted storage for your security",
+        "Comprehensive document review and compliance check",
+        "Official forms finalized in accordance with embassy standards",
+        "Expedited booking and submission handling",
       ],
-      color: "from-purple-600 to-purple-800",
+      color: "from-indigo-600 to-indigo-800",
     },
     {
       step: 4,
-      icon: CreditCard,
-      title: "Review & Pay",
-      description: "Review your complete application, apply any discount codes, and make a secure payment via Stripe. You'll receive an instant confirmation with your reference number.",
+      icon: CheckCircle,
+      title: "Receive Your Outcome",
+      description: "Track your application status and receive the final outcome.",
       details: [
-        "Transparent pricing with no hidden fees",
-        "Secure Stripe payment processing",
-        "Invoice generated automatically",
+        "24/7 status tracking through your client portal",
+        "Direct updates via WhatsApp and email",
+        "Safe delivery of your approved visa and documents",
       ],
       color: "from-emerald-600 to-emerald-800",
-    },
-    {
-      step: 5,
-      icon: CheckCircle,
-      title: "Track & Receive Your Visa",
-      description: "Track your application in real-time from our portal or the public tracker. Our team processes your application and keeps you updated at every step.",
-      details: [
-        "Real-time status updates via email and in-app",
-        "Direct communication with your assigned agent",
-        "Average processing: 5–15 business days",
-      ],
-      color: "from-green-600 to-green-800",
     },
   ];
 
@@ -96,7 +85,7 @@ export default function HowItWorksPage() {
           </Badge>
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">How It Works</h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto">
-            Getting your visa has never been easier. Follow our 5 simple steps and let us handle the rest.
+            Getting your visa has never been easier. Follow our 4 simple steps and let us handle the rest.
           </p>
         </div>
       </section>

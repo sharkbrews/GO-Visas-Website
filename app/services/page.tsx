@@ -71,11 +71,11 @@ const visaServices = [
     ],
   },
   {
-    name: "Family Visa",
+    name: "Family Visit Visa",
     slug: "family-visa",
     icon: Users,
     emoji: "👨‍👩‍👧‍👦",
-    description: "For individuals joining spouses, children, or immediate relatives residing abroad.",
+    description: "Reunite with your loved ones with our professional Family Visit Visa support, helping you visit friends, siblings, parents and relatives with confidence.",
     price: 249,
     processing: "15–30 days",
     requirements: [

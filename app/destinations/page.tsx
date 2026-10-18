@@ -9,14 +9,18 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowRight, MapPin } from "lucide-react";
 import Link from "next/link";
+import { CountryFlag } from "@/components/ui/country-flag";
 
 const allDestinations = [
-  { name: "United States", flag: "🇺🇸", continent: "North America", visa: "Tourist Visa", price: 149, slug: "united-states", image: "https://images.unsplash.com/photo-1485738422979-f5c462d49f04?w=400&h=300&fit=crop", processing: "5–15 days" },
-  { name: "Canada", flag: "🇨🇦", continent: "North America", visa: "Tourist Visa", price: 129, slug: "canada", image: "https://images.unsplash.com/photo-1517935706615-2717063c2225?w=400&h=300&fit=crop", processing: "7–20 days" },
-  { name: "Australia", flag: "🇦🇺", continent: "Oceania", visa: "Tourist Visa", price: 169, slug: "australia", image: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=400&h=300&fit=crop", processing: "10–25 days" },
-  { name: "UAE", flag: "🇦🇪", continent: "Asia", visa: "Tourist Visa", price: 89, slug: "uae", image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=300&fit=crop", processing: "3–7 days" },
-  { name: "Japan", flag: "🇯🇵", continent: "Asia", visa: "Tourist Visa", price: 139, slug: "japan", image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&h=300&fit=crop", processing: "5–14 days" },
-  { name: "India", flag: "🇮🇳", continent: "Asia", visa: "Tourist Visa", price: 79, slug: "india", image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&h=300&fit=crop", processing: "4–12 days" },
+  { name: "United States", flag: "🇺🇸", continent: "North America", visa: "Tourist Visa", price: 149, slug: "united-states", image: "/images/destinations/usa.jpg", processing: "5–15 days" },
+  { name: "Canada", flag: "🇨🇦", continent: "North America", visa: "Tourist Visa", price: 129, slug: "canada", image: "/images/destinations/canada.jpg", processing: "7–20 days" },
+  { name: "Australia", flag: "🇦🇺", continent: "Oceania", visa: "Tourist Visa", price: 169, slug: "australia", image: "/images/destinations/australia.jpg", processing: "10–25 days" },
+  { name: "UAE", flag: "🇦🇪", continent: "Asia", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/destinations/uae.jpg", processing: "3–7 days" },
+  { name: "Japan", flag: "🇯🇵", continent: "Asia", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/destinations/japan.jpg", processing: "5–14 days" },
+  { name: "India", flag: "🇮🇳", continent: "Asia", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/destinations/india.jpg", processing: "4–12 days" },
+  { name: "France", flag: "🇫🇷", continent: "Europe", visa: "Schengen Visa", price: 119, slug: "france", image: "/images/destinations/france.jpg", processing: "5–12 days" },
+  { name: "Switzerland", flag: "🇨🇭", continent: "Europe", visa: "Schengen Visa", price: 129, slug: "switzerland", image: "/images/destinations/switzerland.jpg", processing: "5–12 days" },
+  { name: "Netherlands", flag: "🇳🇱", continent: "Europe", visa: "Schengen Visa", price: 119, slug: "netherlands", image: "/images/destinations/netherlands.jpg", processing: "5–12 days" },
   { name: "Singapore", flag: "🇸🇬", continent: "Asia", visa: "Tourist Visa", price: 99, slug: "singapore", image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=400&h=300&fit=crop", processing: "3–7 days" },
   { name: "Thailand", flag: "🇹🇭", continent: "Asia", visa: "Tourist Visa", price: 59, slug: "thailand", image: "https://images.unsplash.com/photo-1528181304800-259b08848526?w=400&h=300&fit=crop", processing: "3–5 days" },
   { name: "Germany", flag: "🇩🇪", continent: "Europe", visa: "Schengen Visa", price: 119, slug: "germany", image: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=400&h=300&fit=crop", processing: "10–15 days" },
@@ -90,7 +94,7 @@ export default function DestinationsPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                     <div className="absolute top-4 left-4 flex items-center gap-2">
-                      <span className="text-3xl">{dest.flag}</span>
+                      <CountryFlag flag={dest.flag} name={dest.name} className="w-7 h-5 object-cover rounded shadow-md border border-white/40" />
                       <Badge className="bg-white/20 backdrop-blur-sm text-white border-0 text-xs">{dest.continent}</Badge>
                     </div>
                     <div className="absolute bottom-4 left-4">

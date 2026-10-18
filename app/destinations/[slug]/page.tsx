@@ -21,6 +21,8 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
+import { CountryFlag } from "@/components/ui/country-flag";
+
 // Sample country data (will be DB-driven)
 const countryData: Record<string, {
   name: string;
@@ -33,6 +35,55 @@ const countryData: Record<string, {
   visaTypes: { name: string; icon: string; price: number; processing: string; expeditedPrice: number | null; expeditedDays: string | null; description: string; requirements: string[] }[];
   faqs: { question: string; answer: string }[];
 }> = {
+  "france": {
+    name: "France",
+    flag: "🇫🇷",
+    continent: "Europe",
+    image: "/images/destinations/france.jpg",
+    overview: "From the romantic boulevards of Paris to the sun-soaked vineyards of Bordeaux and the French Riviera, France is one of the world's most cherished travel destinations. GO VISAS provides complete Schengen visa assistance.",
+    processingMin: 5,
+    processingMax: 12,
+    visaTypes: [
+      { name: "Schengen Tourist Visa", icon: "🏖️", price: 119, processing: "5–10 days", expeditedPrice: 199, expeditedDays: "3 days", description: "For holidays, sightseeing, and visiting family in France.", requirements: ["Valid passport (6+ months validity)", "Schengen application form", "2 passport photos", "Travel insurance (€30k coverage)", "Flight & hotel reservations", "Bank statements (3 months)"] },
+      { name: "Business Visa", icon: "💼", price: 149, processing: "5–10 days", expeditedPrice: 229, expeditedDays: "3 days", description: "For meetings, conferences, and commercial engagements.", requirements: ["Valid passport", "Letter of invitation from French firm", "Proof of employment", "Travel insurance", "Accommodation proof"] },
+    ],
+    faqs: [
+      { question: "Can I travel to other Schengen countries with a French visa?", answer: "Yes, a Schengen visa issued by France allows travel throughout all 29 Schengen zone member states." },
+      { question: "Do UK passport holders need a visa for France?", answer: "UK citizens can visit France for up to 90 days in any 180-day period without a visa for tourism or business." },
+    ],
+  },
+  "switzerland": {
+    name: "Switzerland",
+    flag: "🇨🇭",
+    continent: "Europe",
+    image: "/images/destinations/switzerland.jpg",
+    overview: "Switzerland offers majestic Alpine scenery, pristine lakes, and world-class luxury destinations like Zurich, Geneva, and Zermatt. Apply effortlessly with our expert Schengen visa team.",
+    processingMin: 5,
+    processingMax: 12,
+    visaTypes: [
+      { name: "Schengen Tourist Visa", icon: "🏔️", price: 129, processing: "5–10 days", expeditedPrice: 219, expeditedDays: "3 days", description: "For holidays, winter sports, and visiting family in Switzerland.", requirements: ["Valid passport (6+ months validity)", "Schengen application form", "2 passport photos", "Travel insurance (€30k coverage)", "Hotel & train/flight bookings", "Proof of sufficient funds"] },
+      { name: "Business Visa", icon: "💼", price: 159, processing: "5–10 days", expeditedPrice: 249, expeditedDays: "3 days", description: "For business conferences, banking summits, and corporate trips.", requirements: ["Valid passport", "Swiss company invitation letter", "Employment proof", "Travel insurance"] },
+    ],
+    faqs: [
+      { question: "Is Switzerland in the Schengen zone?", answer: "Yes, Switzerland is an active member of the Schengen Area, allowing visa-free movement across member nations." },
+    ],
+  },
+  "netherlands": {
+    name: "Netherlands",
+    flag: "🇳🇱",
+    continent: "Europe",
+    image: "/images/destinations/netherlands.jpg",
+    overview: "Known for its iconic canals, tulip fields, and historic cities like Amsterdam, Rotterdam, and The Hague, the Netherlands is a top European destination. Let GO VISAS handle your Schengen application smoothly.",
+    processingMin: 5,
+    processingMax: 12,
+    visaTypes: [
+      { name: "Schengen Tourist Visa", icon: "🌷", price: 119, processing: "5–10 days", expeditedPrice: 199, expeditedDays: "3 days", description: "For leisure travel, museum visits, and seeing family.", requirements: ["Valid passport (6+ months validity)", "Schengen visa form", "2 photos", "Travel health insurance", "Accommodation confirmation", "Bank statements"] },
+      { name: "Business Visa", icon: "💼", price: 149, processing: "5–10 days", expeditedPrice: 229, expeditedDays: "3 days", description: "For business trips and European corporate summits.", requirements: ["Valid passport", "Dutch company invitation", "Proof of employment", "Travel insurance"] },
+    ],
+    faqs: [
+      { question: "How long before travel should I apply for Netherlands visa?", answer: "We recommend applying at least 3–4 weeks prior to your intended date of travel." },
+    ],
+  },
   "united-states": {
     name: "United States",
     flag: "🇺🇸",
@@ -128,7 +179,7 @@ export default function CountryDetailPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
         <div className="absolute bottom-0 left-0 right-0 p-8 max-w-7xl mx-auto">
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-5xl">{country.flag}</span>
+            <CountryFlag flag={country.flag} name={country.name} className="w-12 h-8 object-cover rounded shadow-lg border border-white/40" />
             <Badge className="bg-white/20 backdrop-blur-sm text-white border-0">{country.continent}</Badge>
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold text-white mb-2">{country.name}</h1>
