@@ -105,7 +105,7 @@ export function CountryFlag({
   flag,
   name,
   code,
-  className = "w-5 h-3.5 object-cover rounded-[2px] shadow-xs shrink-0 inline-block align-middle border border-black/10",
+  className = "w-5 h-3.5 object-cover rounded-[2px] shadow-xs shrink-0 inline-block align-middle",
   width = 20,
   height = 14,
 }: CountryFlagProps) {
@@ -118,13 +118,12 @@ export function CountryFlag({
   }
 
   const imageSrc = useCdn
-    ? `https://flagcdn.com/w40/${resolvedCode}.png`
-    : `/images/flags/${resolvedCode}.png`;
+    ? `https://flagcdn.com/${resolvedCode}.svg`
+    : `/images/flags/${resolvedCode}.svg`;
 
   return (
     <img
       src={imageSrc}
-      srcSet={useCdn ? `https://flagcdn.com/w80/${resolvedCode}.png 2x` : undefined}
       alt={name ? `${name} flag` : `${resolvedCode.toUpperCase()} flag`}
       width={width}
       height={height}

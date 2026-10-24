@@ -64,7 +64,7 @@
 /* ── Base Styles ── */
 
 html {
-  scroll-behavior: smooth;
+  /* Natural 1:1 scroll physics without runaway wheel acceleration */
 }
 
 * {
@@ -255,4 +255,11 @@ body {
 
 .prose a:hover {
   color: var(--color-brand-red-dark);
+}
+
+/* ── Hide Next.js Development Indicator ── */
+nextjs-portal,
+[data-nextjs-dev-tools-button],
+#nextjs-dev-tools-button {
+  display: none !important;
 }

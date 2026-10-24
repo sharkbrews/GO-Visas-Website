@@ -46,20 +46,22 @@ import {
   Building2,
   CheckCircle2,
   PhoneCall,
+  Phone,
+  ExternalLink,
 } from "lucide-react";
 
 // ─── Sample Data (will be DB-driven) ───
 
 const destinations = [
-  { name: "United States", flag: "🇺🇸", flagImage: "/images/flags/us.png", visa: "Tourist Visa", price: 149, slug: "united-states", image: "/images/destinations/usa.jpg" },
-  { name: "Canada", flag: "🇨🇦", flagImage: "/images/flags/ca.png", visa: "Tourist Visa", price: 129, slug: "canada", image: "/images/destinations/canada.jpg" },
-  { name: "Australia", flag: "🇦🇺", flagImage: "/images/flags/au.png", visa: "Tourist Visa", price: 169, slug: "australia", image: "/images/destinations/australia.jpg" },
-  { name: "UAE", flag: "🇦🇪", flagImage: "/images/flags/ae.png", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/destinations/uae.jpg" },
-  { name: "Japan", flag: "🇯🇵", flagImage: "/images/flags/jp.png", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/destinations/japan.jpg" },
-  { name: "India", flag: "🇮🇳", flagImage: "/images/flags/in.png", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/destinations/india.jpg" },
-  { name: "France", flag: "🇫🇷", flagImage: "/images/flags/fr.png", visa: "Schengen Visa", price: 119, slug: "france", image: "/images/destinations/france.jpg" },
-  { name: "Switzerland", flag: "🇨🇭", flagImage: "/images/flags/ch.png", visa: "Schengen Visa", price: 129, slug: "switzerland", image: "/images/destinations/switzerland.jpg" },
-  { name: "Netherlands", flag: "🇳🇱", flagImage: "/images/flags/nl.png", visa: "Schengen Visa", price: 119, slug: "netherlands", image: "/images/destinations/netherlands.jpg" },
+  { name: "France", flag: "🇫🇷", flagImage: "/images/flags/fr.svg", visa: "Schengen Visa", price: 119, slug: "france", image: "/images/destinations/france.jpg" },
+  { name: "Switzerland", flag: "🇨🇭", flagImage: "/images/flags/ch.svg", visa: "Schengen Visa", price: 129, slug: "switzerland", image: "/images/destinations/switzerland.jpg" },
+  { name: "Netherlands", flag: "🇳🇱", flagImage: "/images/flags/nl.svg", visa: "Schengen Visa", price: 119, slug: "netherlands", image: "/images/destinations/netherlands.jpg" },
+  { name: "United States", flag: "🇺🇸", flagImage: "/images/flags/us.svg", visa: "Tourist Visa", price: 149, slug: "united-states", image: "/images/destinations/usa.jpg" },
+  { name: "Canada", flag: "🇨🇦", flagImage: "/images/flags/ca.svg", visa: "Tourist Visa", price: 129, slug: "canada", image: "/images/destinations/canada.jpg" },
+  { name: "Australia", flag: "🇦🇺", flagImage: "/images/flags/au.svg", visa: "Tourist Visa", price: 169, slug: "australia", image: "/images/destinations/australia.jpg" },
+  { name: "UAE", flag: "🇦🇪", flagImage: "/images/flags/ae.svg", visa: "Tourist Visa", price: 89, slug: "uae", image: "/images/destinations/uae.jpg" },
+  { name: "Japan", flag: "🇯🇵", flagImage: "/images/flags/jp.svg", visa: "Tourist Visa", price: 139, slug: "japan", image: "/images/destinations/japan.jpg" },
+  { name: "India", flag: "🇮🇳", flagImage: "/images/flags/in.svg", visa: "Tourist Visa", price: 79, slug: "india", image: "/images/destinations/india.jpg" },
 ];
 
 const visaTypes = [
@@ -129,11 +131,11 @@ const visaTypes = [
 ];
 
 const testimonials = [
-  { name: "Sarah Mitchell", quote: "GO VISAS made my US visa application incredibly smooth. Got approved in just 5 days!", rating: 5, route: "UK → USA", type: "Tourist Visa" },
-  { name: "James Okonkwo", quote: "Professional service from start to finish. The document upload system was very easy to use.", rating: 5, route: "UK → Canada", type: "Student Visa" },
-  { name: "Priya Sharma", quote: "Excellent support team. They answered all my questions promptly via WhatsApp.", rating: 5, route: "UK → Australia", type: "Business Visa" },
-  { name: "Mohammed Al-Rashid", quote: "Fast processing and transparent pricing. Highly recommend for UAE visas.", rating: 4, route: "UK → UAE", type: "Tourist Visa" },
-  { name: "Emma Thompson", quote: "Best visa service in the UK. Used them twice now and both times were perfect.", rating: 5, route: "UK → Japan", type: "Tourist Visa" },
+  { name: "Harpreet Singh", quote: "Mrinal and the GO VISAS team made our Schengen visa application completely effortless. Appointments were booked quickly and our France visa was approved in under a week!", rating: 5, route: "UK → France", type: "Schengen Visa" },
+  { name: "Rajesh & Anita Patel", quote: "Outstanding guidance with our OCI card registration and Indian passport renewal. Everything was checked thoroughly, saving us endless paperwork headaches.", rating: 5, route: "UK → India", type: "OCI Services" },
+  { name: "Claire Davies", quote: "Used GO VISAS for our Switzerland family trip. Super responsive on WhatsApp, clear document checklist, and stress-free throughout. Brilliant experience!", rating: 5, route: "UK → Switzerland", type: "Family Visit Visa" },
+  { name: "Tariq Mahmood", quote: "Fast-track US business visa appointment arranged with utmost professionalism. Thorough interview prep and spot-on documentation.", rating: 5, route: "UK → USA", type: "Business Visa" },
+  { name: "David O'Connor", quote: "Seamless Netherlands Schengen visa handling. Clear advice, rapid turnaround, and very polite support throughout.", rating: 5, route: "UK → Netherlands", type: "Schengen Visa" },
 ];
 
 const stats = [
@@ -223,11 +225,16 @@ function useCountUp(end: number, duration: number = 2000, start: boolean = false
 
 // ─── Intersection Observer Hook ───
 
-function useInView(threshold: number = 0.2) {
+function useInView(threshold: number = 0, rootMargin: string = "200px 0px") {
   const ref = useRef<HTMLDivElement>(null);
   const [isInView, setIsInView] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+      setIsInView(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -235,12 +242,12 @@ function useInView(threshold: number = 0.2) {
           observer.disconnect();
         }
       },
-      { threshold }
+      { threshold, rootMargin }
     );
 
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [threshold, rootMargin]);
 
   return { ref, isInView };
 }
@@ -262,10 +269,10 @@ function ParallaxServicesBackground() {
 
       // Only calculate and transform when section is in or near the viewport
       if (rect.top <= windowHeight && rect.bottom >= 0) {
-        // True depth parallax: as user scrolls down, background glides smoothly downward
+        // True depth parallax: as user scrolls down, background glides smoothly with physical depth
         const relativeCenter = rect.top + rect.height / 2 - windowHeight / 2;
-        const offset = -relativeCenter * 0.36;
-        bgRef.current.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.22)`;
+        const offset = -relativeCenter * 0.42;
+        bgRef.current.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.24)`;
       }
     };
 
@@ -275,29 +282,31 @@ function ParallaxServicesBackground() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     handleScroll();
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {/* Crystal-Clear 4K Luxury Tropical Beach Backdrop with Real Parallax Depth Glide */}
+      {/* High-Resolution Unsplash Tropical White Sand Beach & Turquoise Waters Backdrop with Parallax */}
       <div
         ref={bgRef}
-        className="absolute inset-x-0 -top-[25%] -bottom-[25%] w-full h-[150%] bg-cover bg-center will-change-transform"
+        className="absolute inset-x-0 -top-[30%] -bottom-[30%] w-full h-[160%] bg-cover bg-center will-change-transform"
         style={{
-          backgroundImage: "url('/images/services-backdrop-clean.jpg')",
-          transform: "translate3d(0, 0, 0) scale(1.18)",
+          backgroundImage: "url('/images/services-beach-backdrop.jpg')",
+          transform: "translate3d(0, 0, 0) scale(1.22)",
         }}
       />
 
-      {/* Balanced, Crystal-Clear Overlay: Beach, Ocean, and Palms remain vivid while text is perfectly legible */}
-      <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/70 via-brand-navy/35 to-brand-navy/70" />
-      <div className="absolute inset-0 bg-black/15" />
+      {/* High-Transparency Natural Overlay: Minimal tint to eliminate bluish cast, letting natural white sand and turquoise water shine through */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#002868]/35 via-black/10 to-[#002868]/40" />
+      <div className="absolute inset-0 bg-black/5" />
     </div>
   );
 }
@@ -308,7 +317,7 @@ function ScrollReveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 500,
+  duration = 350,
   className = "",
 }: {
   children: React.ReactNode;
@@ -317,24 +326,24 @@ function ScrollReveal({
   duration?: number;
   className?: string;
 }) {
-  const { ref, isInView } = useInView(0.05);
+  const { ref, isInView } = useInView(0, "200px 0px");
 
   const getDirectionStyles = () => {
     switch (direction) {
       case "up":
-        return "translate-y-3";
+        return "translate-y-2";
       case "down":
-        return "-translate-y-3";
+        return "-translate-y-2";
       case "left":
-        return "translate-x-3";
+        return "translate-x-2";
       case "right":
-        return "-translate-x-3";
+        return "-translate-x-2";
       case "fade":
         return "";
       case "zoom":
-        return "scale-[0.98]";
+        return "scale-[0.99]";
       default:
-        return "translate-y-3";
+        return "translate-y-2";
     }
   };
 
@@ -342,13 +351,13 @@ function ScrollReveal({
     <div
       ref={ref}
       style={{
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
+        transitionDuration: `${Math.min(duration, 350)}ms`,
+        transitionDelay: `${Math.min(delay, 80)}ms`,
       }}
-      className={`opacity-0 transition-all ease-out will-change-[transform,opacity] ${
+      className={`transition-all ease-out ${
         isInView
           ? "opacity-100 translate-y-0 translate-x-0 scale-100"
-          : getDirectionStyles()
+          : `opacity-0 ${getDirectionStyles()}`
       } ${className}`}
     >
       {children}
@@ -602,7 +611,101 @@ function TestimonialCard({ testimonial }: { testimonial: typeof testimonials[0] 
   );
 }
 
-// ─── Contact / Visa Inquiry Form Component ───
+// ─── Quick Contact Channels (Direct Visa Support) ───
+
+function QuickContactChannelsSection() {
+  return (
+    <section className="py-16 sm:py-20 bg-slate-50/70 border-t border-gray-100 relative">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal direction="up" delay={50}>
+          <div className="text-center mb-10 sm:mb-12">
+            <Badge className="mb-3 bg-red-50 text-brand-red border-red-100 px-3.5 py-1 font-bold text-xs uppercase tracking-wider">
+              <HeadphonesIcon className="w-3.5 h-3.5 mr-1 text-brand-red" />
+              Direct Support
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-3 tracking-tight">
+              Need Direct Visa Assistance?
+            </h2>
+            <p className="text-muted text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              Choose your preferred channel below for fast answers, document verification, and expert application guidance.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Channel 1: Phone */}
+          <ScrollReveal direction="up" delay={100} duration={600}>
+            <a
+              href="tel:+447393900037"
+              className="bg-brand-navy hover:bg-[#001945] text-white rounded-2xl p-8 sm:p-9 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col items-center justify-center text-center group cursor-pointer h-full border border-brand-navy/10"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                <Phone className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-extrabold tracking-tight mb-1.5">
+                Call Us Now
+              </h3>
+              <p className="text-base font-bold text-white group-hover:underline underline-offset-4 mb-1">
+                (+44) 07393900037
+              </p>
+              <p className="text-xs text-white/70">
+                Mon–Sat 9:00 AM – 6:00 PM GMT
+              </p>
+            </a>
+          </ScrollReveal>
+
+          {/* Channel 2: Email */}
+          <ScrollReveal direction="up" delay={200} duration={600}>
+            <a
+              href="mailto:office@govisas.co.uk"
+              className="bg-brand-red hover:bg-brand-red-dark text-white rounded-2xl p-8 sm:p-9 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col items-center justify-center text-center group cursor-pointer h-full border border-brand-red/10"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                <Mail className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-extrabold tracking-tight mb-1.5">
+                Send an Email
+              </h3>
+              <p className="text-base font-bold text-white group-hover:underline underline-offset-4 mb-1">
+                office@govisas.co.uk
+              </p>
+              <p className="text-xs text-white/70">
+                Case inquiries & document submission
+              </p>
+            </a>
+          </ScrollReveal>
+
+          {/* Channel 3: WhatsApp */}
+          <ScrollReveal direction="up" delay={300} duration={600}>
+            <a
+              href="https://wa.me/447393900037?text=Hello%20GO%20VISAS%2C%20I%20would%20like%20to%20inquire%20about%20a%20visa."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#25D366] hover:bg-[#20ba59] text-white rounded-2xl p-8 sm:p-9 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col items-center justify-center text-center group cursor-pointer h-full border border-[#20ba59]/20"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-9 h-9 fill-white" viewBox="0 0 24 24">
+                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                </svg>
+              </div>
+              <h3 className="text-xl font-extrabold tracking-tight mb-1.5">
+                WhatsApp Chat
+              </h3>
+              <p className="text-base font-bold text-white group-hover:underline underline-offset-4 mb-1">
+                Chat with us instantly
+              </p>
+              <p className="text-xs text-white/70">
+                Direct mobile messaging & quick questions
+              </p>
+            </a>
+          </ScrollReveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Contact / Visa Inquiry Form Component (Sleek Dark Theme) ───
 
 function ContactInquirySection() {
   const [name, setName] = useState("");
@@ -623,41 +726,42 @@ function ContactInquirySection() {
   };
 
   return (
-    <section className="py-20 sm:py-28 bg-canvas relative overflow-hidden" id="contact-inquiry">
-      {/* Background ambient accents */}
+    <section className="py-20 sm:py-28 bg-gradient-to-br from-[#002868] via-[#00205B] to-[#001844] relative overflow-hidden" id="contact-inquiry">
+      {/* Background ambient lighting and subtle texture */}
+      <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none">
-        <div className="absolute top-1/3 left-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 right-10 w-80 h-80 bg-brand-navy/5 rounded-full blur-3xl" />
+        <div className="absolute top-1/4 left-10 w-96 h-96 bg-brand-red/15 rounded-full blur-3xl" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <ScrollReveal direction="up" delay={50}>
           <div className="text-center mb-12">
-            <Badge className="mb-4 bg-red-50 text-brand-red border-red-100 px-3.5 py-1 font-bold text-xs uppercase tracking-wider">
-              <HeadphonesIcon className="w-3.5 h-3.5 mr-1 text-brand-red" />
+            <Badge className="mb-4 bg-white/15 text-white border-white/20 px-3.5 py-1 font-bold text-xs uppercase tracking-wider backdrop-blur-sm shadow-sm">
+              <HeadphonesIcon className="w-3.5 h-3.5 mr-1 text-amber-300" />
               Quick Assistance
             </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-navy mb-3 tracking-tight">
-              Our Specialists Are Here to Help
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3 tracking-tight">
+              Contact Us
             </h2>
-            <p className="text-muted text-base max-w-xl mx-auto leading-relaxed">
-              Have questions about your travel plans and visa or OCI requirements?  Our team will provide clear, professional guidance to help you understand your options and next steps.
+            <p className="text-white/85 text-base max-w-xl mx-auto leading-relaxed">
+              Have questions about your travel plans, visa rules, or OCI requirements? Our team will provide clear, professional guidance to help you understand your next steps.
             </p>
           </div>
         </ScrollReveal>
 
         <ScrollReveal direction="zoom" delay={100} duration={850}>
-          <div className="bg-white rounded-3xl shadow-2xl p-7 sm:p-11 border border-gray-100 relative">
+          <div className="bg-white rounded-3xl shadow-2xl shadow-slate-950/25 p-7 sm:p-11 border border-white/20 relative text-slate-900">
             {submitted ? (
               <div className="text-center py-10 space-y-4 animate-in fade-in zoom-in duration-300">
-                <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner border border-emerald-100">
+                <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-sm border border-emerald-200">
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
-                <h3 className="text-2xl font-bold text-brand-navy">
+                <h3 className="text-2xl font-bold text-[#002868]">
                   Inquiry Sent Successfully!
                 </h3>
-                <p className="text-gray-600 text-sm max-w-md mx-auto leading-relaxed">
-                  Thank you, <span className="font-semibold text-brand-navy">{name}</span>. One of our senior visa consultants has received your inquiry and will contact you via email or phone shortly.
+                <p className="text-slate-600 text-sm max-w-md mx-auto leading-relaxed">
+                  Thank you, <span className="font-bold text-brand-red">{name}</span>. One of our senior visa consultants has received your inquiry and will contact you via email or phone shortly.
                 </p>
                 <div className="pt-4">
                   <Button
@@ -669,7 +773,7 @@ function ContactInquirySection() {
                       setMessage("");
                     }}
                     variant="outline"
-                    className="cursor-pointer"
+                    className="border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer font-semibold"
                   >
                     Send Another Message
                   </Button>
@@ -679,7 +783,7 @@ function ContactInquirySection() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Your Full Name *
                     </label>
                     <input
@@ -688,18 +792,18 @@ function ContactInquirySection() {
                       placeholder="e.g. David Miller"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all shadow-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Service of Interest
                     </label>
                     <select
                       value={service}
                       onChange={(e) => setService(e.target.value)}
-                      className="w-full h-12 px-3.5 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all cursor-pointer"
+                      className="w-full h-12 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all cursor-pointer shadow-xs"
                     >
                       <option value="Tourist Visa">🏖️ Tourist Visa</option>
                       <option value="Business Visa">💼 Business Visa</option>
@@ -715,7 +819,7 @@ function ContactInquirySection() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -724,12 +828,12 @@ function ContactInquirySection() {
                       placeholder="+44 7123 456789"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all shadow-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Email Address *
                     </label>
                     <input
@@ -738,13 +842,13 @@ function ContactInquirySection() {
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all"
+                      className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all shadow-xs"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     Your Question *
                   </label>
                   <textarea
@@ -753,7 +857,7 @@ function ContactInquirySection() {
                     placeholder="Tell us about your travel plans, visa requirements, timeline, or any questions..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/70 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-all resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all resize-none shadow-xs"
                   />
                 </div>
 
@@ -761,31 +865,31 @@ function ContactInquirySection() {
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 bg-brand-red hover:bg-brand-red-dark text-white font-bold text-sm shadow-lg shadow-red-500/25 rounded-xl gap-2 transition-all duration-300 cursor-pointer"
+                    className="w-full h-12 bg-brand-red hover:bg-brand-red-dark text-white font-bold text-sm shadow-xl shadow-red-600/30 rounded-xl gap-2 transition-all duration-300 cursor-pointer"
                   >
                     {loading ? (
                       "Sending Your Inquiry..."
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        Send Visa Inquiry
+                        SEND INQUIRY
                       </>
                     )}
                   </Button>
                 </div>
 
                 {/* Trust Footer */}
-                <div className="flex flex-wrap items-center justify-between text-xs text-gray-500 pt-3 border-t border-gray-100 gap-2">
+                <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-100 gap-2">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-brand-red" />
-                    Average response: 15 mins
+                    <Heart className="w-3.5 h-3.5 text-brand-red fill-brand-red/20" />
+                    Thoughtful & Dedicated Support
                   </span>
                   <span className="flex items-center gap-1.5 font-medium">
                     <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
-                    Direct Phone & WhatsApp Support
+                    Phone & WhatsApp Support
                   </span>
                   <span className="flex items-center gap-1.5 font-medium">
-                    <Shield className="w-3.5 h-3.5 text-blue-600" />
+                    <Shield className="w-3.5 h-3.5 text-[#002868]" />
                     100% Confidential Consultation
                   </span>
                 </div>
@@ -864,11 +968,11 @@ export default function HomePage() {
               </div>
 
               {/* Trust badges footer */}
-              <div className="relative z-10 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 mt-8 animate-fade-in delay-500">
+              <div className="relative z-10 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3 mt-8 animate-fade-in delay-500">
                 {[
                   { icon: Users, label: "6000+ Visas Processed" },
                   { icon: Award, label: "97% Approval Rate" },
-                  { icon: Star, label: "5.0/5 Google Customer Rating", href: "#customer-reviews" },
+                  { icon: Star, label: "5.0 Google Rating", href: "#customer-reviews" },
                 ].map(({ icon: Icon, label, href }) => {
                   if (href) {
                     return (
@@ -978,29 +1082,21 @@ export default function HomePage() {
                       {/* Dark gradient shadow inside banner */}
                       <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/10 to-transparent" />
                       
-                      {/* Circular Glass Country Badge with Real Flag Image */}
-                      <div className="absolute top-4 left-4 flex items-center gap-2.5 bg-white/95 backdrop-blur-md pl-2.5 pr-3.5 py-1.5 rounded-full shadow-lg border border-white/80 transition-transform duration-300 group-hover:scale-105">
-                        <img
-                          src={dest.flagImage}
-                          alt={`${dest.name} flag`}
-                          className="w-5 h-3.5 object-cover rounded-xs shadow-xs shrink-0"
-                        />
-                        <span className="text-xs font-extrabold text-brand-navy tracking-wider uppercase leading-none">
-                          {dest.name}
-                        </span>
-                      </div>
+                      {/* Flag on Banner */}
+                      <img
+                        src={dest.flagImage}
+                        alt={`${dest.name} flag`}
+                        className="absolute top-4 left-4 w-11 h-7.5 object-cover rounded-md shadow-md transition-transform duration-300 group-hover:scale-110"
+                      />
                     </div>
                     
-                    {/* Description & Starting Price Details */}
-                    <CardContent className="p-6 flex flex-col justify-between flex-grow">
+                    {/* Country Name & Action */}
+                    <CardContent className="p-5 flex flex-col justify-between flex-grow">
                       <div className="flex items-center justify-between mt-auto">
-                        <div>
-                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Starting Price</p>
-                          <p className="text-2xl font-black text-brand-navy">
-                            £{dest.price}
-                          </p>
-                        </div>
-                        <Button size="sm" className="gap-1.5 bg-brand-navy hover:bg-brand-red text-white transition-all duration-300 font-semibold group-hover:shadow-md">
+                        <h3 className="text-lg font-extrabold text-brand-navy tracking-tight group-hover:text-brand-red transition-colors duration-300">
+                          {dest.name}
+                        </h3>
+                        <Button size="sm" className="gap-1.5 bg-brand-navy hover:bg-brand-red text-white transition-all duration-300 font-semibold group-hover:shadow-md cursor-pointer">
                           Apply Now
                           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                         </Button>
@@ -1353,10 +1449,32 @@ export default function HomePage() {
                   />
                 ))}
               </div>
+
+              {/* Direct Link to Google Reviews */}
+              <div className="flex justify-center mt-8">
+                <a
+                  href="https://maps.app.goo.gl/pMBinHx9ArxxCs2U7?g_st=aw"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white hover:bg-gray-50 border border-gray-200 text-brand-navy font-bold text-xs shadow-xs hover:shadow-md transition-all active:scale-95 group cursor-pointer"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.32 7.34 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.25 2.68 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                  </svg>
+                  <span>Read All 5.0★ Google Reviews</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-brand-navy group-hover:translate-x-0.5 transition-all" />
+                </a>
+              </div>
             </div>
           </ScrollReveal>
         </div>
       </section>
+
+      {/* ═══ QUICK CONTACT CHANNELS (Inspired by reference designs) ═══ */}
+      <QuickContactChannelsSection />
 
       {/* ═══ VISA INQUIRY / CONTACT FORM ═══ */}
       <ContactInquirySection />
